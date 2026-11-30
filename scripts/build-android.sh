@@ -44,7 +44,7 @@ export "CMAKE_TOOLCHAIN_FILE_$target_env=$staging/toolchain.cmake"
 export BINDGEN_EXTRA_CLANG_ARGS="--target=${target}24 --sysroot=$toolchain/sysroot"
 
 cargo build --locked --release --target "$target" -p vieneu-ffi --lib
-# The ARM translator does not preserve the guest library search path.
+# Let the smoke executable locate the bundled C++ runtime.
 cargo rustc --locked --release --target "$target" -p vieneu-ffi --example engine_smoke -- \
   -C 'link-arg=-Wl,-rpath,$ORIGIN:$ORIGIN/..'
 

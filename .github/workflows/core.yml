@@ -88,10 +88,8 @@ jobs:
         include:
           - arch: ARM64
             target: aarch64-linux-android
-            abi: arm64-v8a
           - arch: x64
             target: x86_64-linux-android
-            abi: x86_64
     steps:
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
@@ -112,19 +110,44 @@ jobs:
             target/${{ matrix.target }}/release/*.so
             target/${{ matrix.target }}/release/examples/engine_smoke
           if-no-files-found: error
-      - run: |
+      - if: matrix.arch == 'x64'
+        run: |
           sudo chmod a+rw /dev/kvm
           python3 scripts/fetch-smoke-models.py models
-      - uses: reactivecircus/android-emulator-runner@v2
+      - if: matrix.arch == 'x64'
+        uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
           arch: x86_64
           target: google_apis
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096
-          script: scripts/run-android-smoke.sh target/${{ matrix.target }}/release models target/smoke ${{ matrix.abi }}
+          script: scripts/run-android-smoke.sh target/x86_64-linux-android/release models target/smoke x86_64
+      - if: matrix.arch == 'x64'
+        uses: actions/upload-artifact@v4
+        with:
+          name: speech-x86_64-linux-android
+          path: target/smoke/*.wav
+          if-no-files-found: error
+
+  android_arm64_synthesis:
+    name: Android ARM64 synthesis
+    needs: android
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: vie-aarch64-linux-android
+          path: native
+      - run: chmod +x native/examples/engine_smoke
+      - run: python3 scripts/fetch-smoke-models.py models
+      - run: scripts/run-android-arm64-smoke.sh native models target/smoke
       - uses: actions/upload-artifact@v4
         with:
-          name: speech-${{ matrix.target }}
+          name: speech-aarch64-linux-android
           path: target/smoke/*.wav
           if-no-files-found: error
 
@@ -142,6 +165,7 @@ jobs:
         with:
           name: vie-aarch64-linux-android
           path: native
+      - run: chmod +x native/examples/engine_smoke
       - run: python3 scripts/fetch-smoke-models.py models
       - run: scripts/run-android-smoke.sh native models target/smoke
       - uses: actions/upload-artifact@v4
