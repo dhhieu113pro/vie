@@ -2,6 +2,8 @@
 name = "vie-runtime"
 version = "0.1.0"
 edition = "2021"
+description = "Shared ONNX Runtime configuration for Vie speech engines"
+repository = "https://github.com/dhhieu113pro/vie"
 
 [target.'cfg(not(target_os = "ios"))'.dependencies]
 ort = { version = "=2.0.0-rc.15", default-features = false, features = ["load-dynamic", "api-24", "cuda"] }

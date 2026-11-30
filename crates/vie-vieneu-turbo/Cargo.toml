@@ -2,6 +2,8 @@
 name = "vie-vieneu-turbo"
 version = "0.1.0"
 edition = "2021"
+description = "Local Vietnamese speech synthesis with VieNeu Turbo and Nano"
+repository = "https://github.com/dhhieu113pro/vie"
 links = "vieneu-core"
 
 [lib]
@@ -9,7 +11,7 @@ name = "vieneu_core"
 path = "src/lib.rs"
 
 [dependencies]
-vie-runtime = { path = "../vie-runtime" }
+vie-runtime = { path = "../vie-runtime", version = "0.1.0" }
 tokenizers = { version = "0.21", default-features = false, features = ["onig"] }
 serde_json = "1"
 rand = "0.8"
@@ -19,7 +21,7 @@ soxr = "0.6"
 realfft = "3"
 num-complex = "0.4"
 knf-rs = "0.3"
-vieneu-g2p = { path = "../vieneu-g2p" }
+vieneu-g2p = { path = "../vieneu-g2p", version = "0.1.0" }
 
 [dev-dependencies]
 libloading = "0.8"

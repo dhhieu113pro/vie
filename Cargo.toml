@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
+    "crates/vie-core",
     "crates/vie-runtime",
     "crates/vieneu-platform",
     "crates/vieneu-g2p",
@@ -9,6 +10,7 @@ members = [
     "crates/vie-supertonic",
     "crates/vieneu-cli",
     "crates/vieneu-ffi",
+    "examples/rust-kokoro",
 ]
 exclude = ["third_party"]
 

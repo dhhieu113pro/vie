@@ -2,13 +2,15 @@
 name = "vie-supertonic"
 version = "0.1.0"
 edition = "2021"
+description = "Local multilingual speech synthesis with Supertonic 3"
+repository = "https://github.com/dhhieu113pro/vie"
 
 [lib]
 name = "vieneu_supertonic"
 path = "src/lib.rs"
 
 [dependencies]
-vie-runtime = { path = "../vie-runtime" }
+vie-runtime = { path = "../vie-runtime", version = "0.1.0" }
 serde_json = "1"
 regex = "1.13.1"
 unicode-normalization = "0.1"

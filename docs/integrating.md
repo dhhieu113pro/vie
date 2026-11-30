@@ -1,0 +1,172 @@
+# Integrate Vie into a project
+
+Use `vie-core` to select Rust engines with Cargo features. Use the reader's C ABI
+if you need to switch engines at runtime or call Vie from Python, Dart, Swift,
+Kotlin, or another language with native bindings.
+
+| Engine | Cargo package | Rust import | Reader model ID | Voice in the smoke models | Rate |
+| --- | --- | --- | --- | --- | --- |
+| VieNeu Turbo | `vie-vieneu-turbo` | `vieneu_core` | `vieneu-turbo` | `ngoc_huyen` | 48 kHz |
+| VieNeu Nano | `vie-vieneu-turbo` | `vieneu_core` | `vieneu-nano` | `ngoc_huyen` | 24 kHz |
+| Kokoro | `vie-kokoro` | `vieneu_kokoro` | `kokoro` | `af_heart` | 24 kHz |
+| Supertonic 3 | `vie-supertonic` | `vieneu_supertonic` | `supertonic-3` | `F1` | 44.1 kHz |
+
+The Rust engines return mono `f32` PCM and the reader writes mono 16-bit PCM
+WAVs. Reuse a loaded engine or reader for subsequent utterances. A reader
+loads its model on first use and releases it when the engine changes.
+
+## Stage the runtime and models
+
+From a clone of Vie, fetch the pinned smoke-test model set. It includes the
+voices in the table and uses about 1.8 GB of disk space.
+
+```sh
+python3 scripts/fetch-smoke-models.py models
+```
+
+Keep the model layout intact. Pass the `models` directory to the VieNeu engines
+and the C reader. Pass `models/kokoro` or `models/supertonic` to those Rust
+engines' load methods.
+
+On desktop and Android, set `ORT_DYLIB_PATH` to the absolute path of the
+ONNX Runtime 1.31.1 library for the target OS and architecture. VieNeu also
+uses `SEA_G2P_LIB` and `SEA_G2P_BIN` for the sea-g2p library and its model
+file. Set these before initializing Vie.
+
+| Desktop target | Argument to `scripts/prepare-desktop.py` |
+| --- | --- |
+| Linux x64 | `manylinux_2_28_x86_64` |
+| Linux ARM64 | `manylinux_2_28_aarch64` |
+| macOS Apple Silicon | `macosx_14_0_arm64` |
+| Windows x64 | `win_amd64` |
+| Windows ARM64 | `win_arm64` |
+
+The desktop preparation script writes paths in GitHub Actions environment
+file format. Here is a Linux x64 example. Install the [build prerequisites](../README.md#build-and-verify)
+before running it. Use the table to substitute the platform argument on
+other systems. On Windows, import each `NAME=value` line into the process
+environment and make the adjacent runtime DLLs available to the loader.
+
+```sh
+vie_env="$(mktemp)"
+GITHUB_ENV="$vie_env" python3 scripts/prepare-desktop.py manylinux_2_28_x86_64
+while IFS= read -r entry; do export "$entry"; done < "$vie_env"
+rm -- "$vie_env"
+export SEA_G2P_BIN="$PWD/models/sea_g2p.bin"
+```
+
+For Android, run [the NDK build script](../scripts/build-android.sh) on Linux x64
+or download the matching native artifact from [GitHub Actions](https://github.com/dhhieu113pro/vie/actions).
+Bundle the shared libraries for the target ABI and stage models in a directory
+your app can read. On iOS, [the iOS build script](../scripts/build-ios-reader.sh)
+produces a static reader archive. Link that archive with the ONNX Runtime
+framework for the device or simulator.
+
+## Use a Rust engine directly
+
+Add `vie-core` with the engine feature you need. Replace `VIE_REVISION` with a commit SHA from
+Vie and keep that revision consistent across any Vie dependencies in your app.
+
+```toml
+[dependencies]
+vie-core = { git = "https://github.com/dhhieu113pro/vie", rev = "VIE_REVISION", features = ["kokoro"] }
+```
+
+Enable `vieneu`, `kokoro`, or `supertonic`. The modules have the same names
+as their features. You can also depend directly on the packages in the table.
+
+For an application that enables `vieneu`, install the native
+build dependencies from the README and carry forward the workspace's
+[`libsoxr-sys` patch](../Cargo.toml) in your application's root manifest.
+
+```toml
+[patch.crates-io]
+libsoxr-sys = { git = "https://github.com/dhhieu113pro/vie", rev = "VIE_REVISION" }
+```
+
+### Kokoro
+
+```rust
+use std::path::Path;
+use vie_core::{kokoro::KokoroEngine, OrtEnv};
+
+let ort = OrtEnv::from_env()?;
+let mut engine = KokoroEngine::load(Path::new("models/kokoro"), &ort)?;
+let pcm = engine.synthesize("Hello from Vie.", Some("af_heart"), None, 1.0)?;
+let sample_rate = engine.sample_rate();
+```
+
+Run the complete [Rust Kokoro CLI](../examples/rust-kokoro) from the Vie repo.
+
+```sh
+cargo run --locked -p vie-example-kokoro -- models kokoro.wav "Hello from Vie."
+```
+
+### VieNeu Turbo and Nano
+
+```rust
+use std::path::Path;
+use vie_core::vieneu::audio::wav_bytes;
+use vie_core::vieneu::engine::{Engine, NanoEngine};
+
+let models = Path::new("models");
+let mut turbo = Engine::load(models)?;
+let (pcm, _) = turbo.synthesize("Xin chào các bạn.", "ngoc_huyen", models)?;
+std::fs::write("turbo.wav", wav_bytes(&pcm, 48_000))?;
+drop(turbo);
+
+let mut nano = NanoEngine::load(models)?;
+let (pcm, _) = nano.synthesize("Xin chào các bạn.", "ngoc_huyen", models)?;
+std::fs::write("nano.wav", wav_bytes(&pcm, nano.sample_rate()))?;
+```
+
+### Supertonic
+
+```rust
+use std::path::Path;
+use vie_core::{supertonic::SupertonicEngine, OrtEnv};
+
+let ort = OrtEnv::from_env()?;
+let mut engine = SupertonicEngine::load(Path::new("models/supertonic"), &ort)?;
+let pcm = engine.synthesize("Hello from Vie.", Some("F1"), Some("en"), 1.0, 42)?;
+let sample_rate = engine.sample_rate();
+```
+
+Supertonic accepts speed multipliers from 0.7 through 2.0. The final argument
+is the noise seed. Stage all ten Supertonic voice style files even when you
+only use one voice.
+
+## Use the reader ABI from another language
+
+Build the reader with `cargo build --locked --release -p vieneu-ffi`. The
+dynamic library is `libvieneu_ffi.so` on Linux and Android,
+`libvieneu_ffi.dylib` on macOS, or `vieneu_ffi.dll` on Windows. On Termux,
+the ABI can load the Android libraries with the same environment variables.
+If the Android build supplies `libc++_shared.so`, add its directory to
+`LD_LIBRARY_PATH` before running a Termux program that loads the reader.
+
+1. Call `vieneu_reader_open(models_root, &error)` and keep its opaque handle.
+2. Call `vieneu_reader_synthesize` with a model ID, text, voice, language, speed,
+   output WAV path, and optional duration pointer. Use a null pointer for the
+   default voice or inferred language. The function returns zero on success.
+3. Pass an initialized error pointer by reference. On failure, read the UTF-8
+   message and release it with `vieneu_free`. Close the reader with
+   `vieneu_reader_close` after all calls and callbacks have completed.
+
+See [the exported signatures](../crates/vieneu-ffi/src/reader.rs) for exact
+types and for Turbo streaming, cancellation, voice listing, and enrollment.
+Synthesis is synchronous, so call it from a worker when integrating with a UI.
+
+The [Python reader CLI](../examples/python-reader) is a runnable example with
+the complete `ctypes` declarations and ownership rules.
+
+```sh
+python3 examples/python-reader/synthesize.py \
+  target/release/libvieneu_ffi.so models supertonic-3 supertonic.wav
+```
+
+Replace `supertonic-3` with any model ID in the table. Use the native library
+filename for your platform. To verify an integration, generate a WAV with
+each engine you use and check the sample rate against the table. The
+[Actions workflow](../.github/workflows/core.yml) runs that check and uploads
+the files as `speech-*` artifacts.

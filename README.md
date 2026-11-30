@@ -17,6 +17,16 @@ Use a single engine package with `cargo build -p vie-vieneu-turbo`,
 share ONNX Runtime initialization via `vie-runtime`. Each engine package
 can be used without pulling in the other engines.
 
+## Integration examples
+
+The `vie-core` Rust package exposes three opt-in features named `vieneu`,
+`kokoro`, and `supertonic`. Each engine is also available as its own package.
+
+The [integration guide](docs/integrating.md) covers engine selection, model
+setup, Rust dependencies, and the reader ABI. Try the
+[Rust Kokoro CLI](examples/rust-kokoro) or the
+[Python reader CLI](examples/python-reader) to generate a WAV.
+
 ## Build and verify
 
 Build the Rust workspace with `cargo build --locked --workspace`. Desktop
