@@ -234,7 +234,6 @@ jobs:
           targets: aarch64-apple-ios-sim
       - run: VIE_IOS_SMOKE=1 scripts/build-ios-reader.sh aarch64-apple-ios-sim
       - run: python3 scripts/fetch-smoke-models.py models
-      - run: scripts/run-ios-smoke.sh
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
         with:
           flutter-version: '3.50.1'
@@ -243,7 +242,8 @@ jobs:
         run: |
           ./prepare.sh ios-simulator ../../models ../../third_party/ios
           flutter pub get --enforce-lockfile
-          flutter build ios --simulator --debug --no-pub --dart-define=VIE_SMOKE=true
+          flutter build ios --simulator --debug --no-pub --verbose --dart-define=VIE_SMOKE=true
+      - run: scripts/run-ios-smoke.sh
       - run: examples/flutter-reader/smoke.sh ios target/flutter-smoke/ios.wav
       - uses: actions/upload-artifact@v4
         with:

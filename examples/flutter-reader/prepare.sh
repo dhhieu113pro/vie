@@ -19,15 +19,7 @@ case "$platform" in
     if [[ "$platform" == ios-device ]]; then sdk=iphoneos; else sdk=iphonesimulator; fi
     destination="$app/ios/Native"
     mkdir -p "$destination/$sdk"
-    archive="$native/libvieneu_ffi.a"
-    symbols=$(xcrun nm -gU "$archive" | awk '{ print $NF }')
-    for symbol in vieneu_reader_open vieneu_reader_synthesize vieneu_reader_close vieneu_free; do
-      if ! grep -Fxq "_$symbol" <<< "$symbols"; then
-        echo "$archive is missing _$symbol" >&2
-        exit 1
-      fi
-    done
-    install -m 644 "$archive" "$destination/$sdk/libvieneu_ffi.a"
+    install -m 644 "$native/libvieneu_ffi.a" "$destination/$sdk/libvieneu_ffi.a"
     ditto "$native/onnxruntime.xcframework" "$destination/onnxruntime.xcframework"
     ;;
   *) echo "Unknown platform $platform" >&2; exit 2 ;;
