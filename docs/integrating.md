@@ -64,7 +64,13 @@ framework for the device or simulator.
 
 ## Use a Rust engine directly
 
-Add `vie-core` with the engine feature you need. Replace `VIE_REVISION` with a commit SHA from
+For a crates.io release, add the package and select one or more engines.
+
+```sh
+cargo add vie-core@0.1.0 --features kokoro
+```
+
+For a Git dependency, add `vie-core` with the engine feature you need. Replace `VIE_REVISION` with a commit SHA from
 Vie and keep that revision consistent across any Vie dependencies in your app.
 
 ```toml

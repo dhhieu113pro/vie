@@ -2,9 +2,12 @@
 name = "vie-vieneu-turbo"
 version = "0.1.0"
 edition = "2021"
+license.workspace = true
+license-file.workspace = true
 description = "Local Vietnamese speech synthesis with VieNeu Turbo and Nano"
 repository = "https://github.com/dhhieu113pro/vie"
 links = "vieneu-core"
+exclude = ["tests/fixtures/**", "tests/fixtures.sha256"]
 
 [lib]
 name = "vieneu_core"

@@ -63,3 +63,8 @@ require the WAV/array fixtures described in [INVENTORY.md](INVENTORY.md).
 
 Model weights and voices retain their upstream licenses. The smoke workflow
 downloads the models from their pinned upstream revisions at run time.
+
+## License and credits
+
+Vie-authored code uses [Apache-2.0](LICENSE). The [third-party credits](NOTICE.md)
+thank the upstream teams and record model sources and library terms.

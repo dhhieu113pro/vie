@@ -2,6 +2,8 @@
 name = "vie-runtime"
 version = "0.1.0"
 edition = "2021"
+license.workspace = true
+license-file.workspace = true
 description = "Shared ONNX Runtime configuration for Vie speech engines"
 repository = "https://github.com/dhhieu113pro/vie"
 

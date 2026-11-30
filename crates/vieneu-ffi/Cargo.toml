@@ -2,6 +2,8 @@
 name = "vieneu-ffi"
 version = "0.1.0"
 edition = "2021"
+license.workspace = true
+license-file.workspace = true
 
 [lib]
 name = "vieneu_ffi"
