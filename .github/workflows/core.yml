@@ -72,6 +72,32 @@ jobs:
       - run: cargo build --locked --target ${{ matrix.target }} --release --workspace
       - run: python scripts/fetch-smoke-models.py models
       - run: cargo run --locked --target ${{ matrix.target }} --release -p vieneu-ffi --example engine_smoke -- models target/smoke
+      - name: Run the hosted voice pack examples
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
+        run: |
+          mkdir -p target/example-wavs
+          native=target/x86_64-unknown-linux-gnu/release
+          for engine in kokoro vieneu-turbo supertonic-3; do
+            models="target/hosted-$engine"
+            python3 scripts/fetch-hosted-pack.py "$engine" "$models"
+            python3 examples/python-reader/synthesize.py "$native/libvieneu_ffi.so" "$models" "$engine" --list-voices
+            SEA_G2P_BIN="$PWD/$models/sea_g2p.bin" python3 examples/python-reader/synthesize.py \
+              "$native/libvieneu_ffi.so" "$models" "$engine" "target/example-wavs/$engine.wav"
+          done
+          cargo run --locked --release --manifest-path examples/rust-kokoro/Cargo.toml -- \
+            target/hosted-kokoro target/example-wavs/rust.wav "Hello from Vie."
+          python3 - <<'PY'
+          import wave
+          with wave.open("target/example-wavs/rust.wav", "rb") as wav:
+              assert (wav.getnchannels(), wav.getsampwidth(), wav.getframerate()) == (1, 2, 24_000)
+              assert any(wav.readframes(wav.getnframes()))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
+        with:
+          name: hosted-quickstart-wavs
+          path: target/example-wavs/*.wav
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: speech-${{ matrix.target }}

@@ -15,6 +15,102 @@ The Rust engines return mono `f32` PCM and the reader writes mono 16-bit PCM
 WAVs. Reuse a loaded engine or reader for subsequent utterances. A reader
 loads its model on first use and releases it when the engine changes.
 
+## Quickstart from a clean checkout
+
+This Linux x64 walkthrough uses Rust, Python 3, Git, and curl. Install the
+native build dependencies first. The example installs one engine and its
+voices from the [Vie hosted manifest](https://termux.io.vn/tts-engine/v1.json).
+
+```sh
+sudo apt-get update
+sudo apt-get install -y build-essential cmake pkg-config libclang-dev libsoxr-dev curl git python3
+git clone https://github.com/dhhieu113pro/vie.git
+cd vie
+
+demo="$(mktemp -d)"
+models="$demo/models"
+python3 scripts/fetch-hosted-pack.py kokoro "$models"
+
+GITHUB_ENV="$demo/native.env" python3 scripts/prepare-desktop.py manylinux_2_28_x86_64
+while IFS= read -r entry; do export "$entry"; done < "$demo/native.env"
+cargo build --locked --release -p vieneu-ffi
+
+reader="$PWD/target/release/libvieneu_ffi.so"
+python3 examples/python-reader/synthesize.py "$reader" "$models" kokoro --list-voices
+python3 examples/python-reader/synthesize.py "$reader" "$models" kokoro "$demo/python.wav" \
+  --voice af_heart --text "Hello from Vie."
+cargo run --locked --release --manifest-path examples/rust-kokoro/Cargo.toml -- \
+  "$models" "$demo/rust.wav" "Hello from Vie."
+```
+
+The list includes `af_heart`. The Python command checks for non-silent mono
+PCM16 at 24 kHz and prints the file path. Run this command to check both files.
+
+```sh
+python3 - "$demo" <<'PY'
+import sys
+import wave
+from pathlib import Path
+
+for filename in ("python.wav", "rust.wav"):
+    path = Path(sys.argv[1]) / filename
+    with wave.open(str(path), "rb") as audio:
+        assert (audio.getnchannels(), audio.getsampwidth(), audio.getframerate()) == (1, 2, 24_000)
+        frames = audio.getnframes()
+        assert frames and any(audio.readframes(frames))
+        print(f"{path}: {frames / 24_000:.2f}s of mono PCM16 at 24000 Hz")
+PY
+```
+
+### Run the Python reader on ARM64 Termux
+
+From the Vie checkout, install `python`, `curl`, and `gh` with `pkg`. Sign in
+to GitHub CLI with `gh auth login` if needed so it can download Actions
+artifacts. These commands use the latest successful main-branch Android
+build.
+
+```sh
+demo="$(mktemp -d)"
+models="$demo/models"
+run="$(gh run list -R dhhieu113pro/vie --workflow core.yml --branch main --status success \
+  --limit 1 --json databaseId --jq '.[0].databaseId')"
+gh run download "$run" -R dhhieu113pro/vie -n vie-aarch64-linux-android -D "$demo/native"
+python3 scripts/fetch-hosted-pack.py kokoro "$models"
+
+export LD_LIBRARY_PATH="$demo/native:${LD_LIBRARY_PATH:-$PREFIX/lib}"
+export ORT_DYLIB_PATH="$demo/native/libonnxruntime.so"
+export SEA_G2P_LIB="$demo/native/libsea_g2p_rs.so"
+reader="$demo/native/libvieneu_ffi.so"
+python3 examples/python-reader/synthesize.py "$reader" "$models" kokoro --list-voices
+python3 examples/python-reader/synthesize.py "$reader" "$models" kokoro "$demo/python.wav" --voice af_heart
+```
+
+### Use another hosted voice pack
+
+The v1 manifest provides separate engine and voice ZIPs for `kokoro`,
+`vieneu-turbo`, and `supertonic-3`. The installer checks each ZIP's length
+and SHA-256, retains its notices, and sets up a new model directory. A voice
+ID is the first column printed by `--list-voices`.
+
+Reuse the runtime and reader from the quickstart for Turbo or Supertonic 3.
+
+```sh
+python3 scripts/fetch-hosted-pack.py vieneu-turbo "$demo/turbo-models"
+export SEA_G2P_BIN="$demo/turbo-models/sea_g2p.bin"
+python3 examples/python-reader/synthesize.py "$reader" "$demo/turbo-models" vieneu-turbo --list-voices
+python3 examples/python-reader/synthesize.py "$reader" "$demo/turbo-models" vieneu-turbo "$demo/turbo.wav" \
+  --voice ngoc_huyen --text "Xin chào các bạn."
+
+python3 scripts/fetch-hosted-pack.py supertonic-3 "$demo/supertonic-models"
+python3 examples/python-reader/synthesize.py "$reader" "$demo/supertonic-models" supertonic-3 --list-voices
+python3 examples/python-reader/synthesize.py "$reader" "$demo/supertonic-models" supertonic-3 "$demo/supertonic.wav" \
+  --voice F1 --text "Hello from Vie."
+```
+
+For VieNeu Nano, stage the pinned smoke models below and use the
+`vieneu-nano` model ID with `ngoc_huyen`. Point `SEA_G2P_BIN` at the
+`sea_g2p.bin` in that model directory before synthesizing.
+
 ## Stage the runtime and models
 
 From a clone of Vie, fetch the pinned smoke-test model set. It includes the
@@ -64,30 +160,30 @@ framework for the device or simulator.
 
 ## Use a Rust engine directly
 
-For a crates.io release, add the package and select one or more engines.
+Install [`vie-core` from crates.io](https://crates.io/crates/vie-core/0.1.0) and select the engines you need.
 
 ```sh
 cargo add vie-core@0.1.0 --features kokoro
 ```
 
-For a Git dependency, add `vie-core` with the engine feature you need. Replace `VIE_REVISION` with a commit SHA from
-Vie and keep that revision consistent across any Vie dependencies in your app.
+Cargo adds this dependency to your project.
 
 ```toml
 [dependencies]
-vie-core = { git = "https://github.com/dhhieu113pro/vie", rev = "VIE_REVISION", features = ["kokoro"] }
+vie-core = { version = "0.1.0", features = ["kokoro"] }
 ```
 
 Enable `vieneu`, `kokoro`, or `supertonic`. The modules have the same names
 as their features. You can also depend directly on the packages in the table.
 
-For an application that enables `vieneu`, install the native
-build dependencies from the README and carry forward the workspace's
-[`libsoxr-sys` patch](../Cargo.toml) in your application's root manifest.
+For an application that enables `vieneu`, install the native build
+dependencies in the README. On Windows, add the workspace's
+[`libsoxr-sys` patch](../Cargo.toml) to your application's root manifest
+so the binding can find the native SoXR installation.
 
 ```toml
 [patch.crates-io]
-libsoxr-sys = { git = "https://github.com/dhhieu113pro/vie", rev = "VIE_REVISION" }
+libsoxr-sys = { git = "https://github.com/dhhieu113pro/vie", rev = "6285bfbf50d978261fd5d9a7c9b44243f2b3ef75" }
 ```
 
 ### Kokoro
@@ -105,7 +201,8 @@ let sample_rate = engine.sample_rate();
 Run the complete [Rust Kokoro CLI](../examples/rust-kokoro) from the Vie repo.
 
 ```sh
-cargo run --locked -p vie-example-kokoro -- models kokoro.wav "Hello from Vie."
+cargo run --locked --release --manifest-path examples/rust-kokoro/Cargo.toml -- \
+  models kokoro.wav "Hello from Vie."
 ```
 
 ### VieNeu Turbo and Nano
