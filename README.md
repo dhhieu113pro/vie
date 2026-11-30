@@ -42,8 +42,8 @@ On Debian or Ubuntu use `libclang-dev` and `libsoxr-dev`. On macOS use
 libsoxr install produced by `scripts/prepare-desktop.py` (set `GITHUB_ENV`
 to an output file and load its runtime paths in your shell).
 
-For desktop and Android, set `ORT_DYLIB_PATH` to ONNX Runtime 1.31.1 and
-`SEA_G2P_LIB` to the sea-g2p C library. The CI scripts pin both versions.
+For desktop and Android, set `ORT_DYLIB_PATH` to ONNX Runtime 1.31.1
+(1.23.2 on Intel macOS) and `SEA_G2P_LIB` to the sea-g2p C library. The CI scripts pin both versions.
 The iOS build uses the 1.24.3 framework and static sea-g2p. Models may be
 staged separately from the code. To synthesize one sentence with each engine:
 
@@ -53,7 +53,8 @@ cargo run --locked --release -p vieneu-ffi --example engine_smoke -- models targ
 ```
 
 GitHub Actions builds and synthesizes speech on Windows x64, Windows ARM64,
-Linux x86-64, Linux ARM64, macOS Apple Silicon, and the ARM64 iOS Simulator.
+Linux x86-64, Linux ARM64, macOS Apple Silicon, macOS Intel, and the
+ARM64 iOS Simulator.
 Android x86-64 runs synthesis in the Android 15 emulator. The hosted ARM64
 test runs the Android executable on an ARM64 runner with Android's Bionic
 runtime and publishes the resulting WAVs.

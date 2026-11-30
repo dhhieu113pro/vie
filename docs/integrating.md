@@ -125,7 +125,8 @@ and the C reader. Pass `models/kokoro` or `models/supertonic` to those Rust
 engines' load methods.
 
 On desktop and Android, set `ORT_DYLIB_PATH` to the absolute path of the
-ONNX Runtime 1.31.1 library for the target OS and architecture. VieNeu also
+ONNX Runtime library for the target OS and architecture. Use 1.31.1,
+or 1.23.2 when building the current source for Intel macOS. VieNeu also
 uses `SEA_G2P_LIB` and `SEA_G2P_BIN` for the sea-g2p library and its model
 file. Set these before initializing Vie.
 
@@ -134,6 +135,7 @@ file. Set these before initializing Vie.
 | Linux x64 | `manylinux_2_28_x86_64` |
 | Linux ARM64 | `manylinux_2_28_aarch64` |
 | macOS Apple Silicon | `macosx_14_0_arm64` |
+| macOS Intel | `macosx_13_0_x86_64` |
 | Windows x64 | `win_amd64` |
 | Windows ARM64 | `win_arm64` |
 
@@ -175,6 +177,9 @@ vie-core = { version = "0.1.0", features = ["kokoro"] }
 
 Enable `vieneu`, `kokoro`, or `supertonic`. The modules have the same names
 as their features. You can also depend directly on the packages in the table.
+
+For Intel macOS, point your app's dependency at `crates/vie-core` in a Vie
+checkout. The current source selects the Intel runtime API for this target.
 
 For an application that enables `vieneu`, install the native build
 dependencies in the README. On Windows, add the workspace's

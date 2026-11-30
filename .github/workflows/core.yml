@@ -46,6 +46,10 @@ jobs:
             os: macos-15
             target: aarch64-apple-darwin
             wheel: macosx_14_0_arm64
+          - name: macOS Intel
+            os: macos-15-intel
+            target: x86_64-apple-darwin
+            wheel: macosx_13_0_x86_64
     steps:
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
