@@ -273,3 +273,9 @@ filename for your platform. To verify an integration, generate a WAV with
 each engine you use and check the sample rate against the table. The
 [Actions workflow](../.github/workflows/core.yml) runs that check and uploads
 the files as `speech-*` artifacts.
+
+## Run Kokoro in the browser
+
+The [WebAssembly example](../examples/web-kokoro) uses Vie's Rust text and voice
+preprocessing with ONNX Runtime Web for inference. Follow the guide to stage the
+Kokoro model, generate a WAV, and check the result in Chromium.

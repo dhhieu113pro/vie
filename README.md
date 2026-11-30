@@ -31,6 +31,7 @@ The [integration guide](docs/integrating.md) covers engine selection, model
 setup, Rust dependencies, and the reader ABI. Try the
 [Rust Kokoro CLI](examples/rust-kokoro) or the
 [Python reader CLI](examples/python-reader) to generate a WAV.
+The [WebAssembly example](examples/web-kokoro) runs Kokoro in a browser.
 
 ## Build and verify
 

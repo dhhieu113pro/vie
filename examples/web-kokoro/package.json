@@ -1,0 +1,14 @@
+{
+  "name": "vie-web-kokoro-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "onnxruntime-web": "1.31.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}

@@ -1,0 +1,14 @@
+[package]
+name = "vie-web"
+version = "0.1.0"
+edition = "2021"
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+vie-kokoro = { path = "../vie-kokoro" }
+wasm-bindgen = "=0.2.126"
+js-sys = "=0.3.103"
