@@ -534,9 +534,9 @@ checksum = "c6f5d3c3b1bf09027a88a6bc961fc00497d651009560b5463668dc81b0fa87a8"
 
 [[package]]
 name = "vie-core"
-version = "0.1.0"
+version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "30eacacd19c36600e47361f95b52bc8fc3f92d73d2955bab1a88758e3ea54cad"
+checksum = "55baba89cc1a15f3e302173665bdfbf3a9d495612f4d96bb9c6ddcb5c6a39e78"
 dependencies = [
  "vie-kokoro",
  "vie-runtime",
@@ -552,9 +552,9 @@ dependencies = [
 
 [[package]]
 name = "vie-kokoro"
-version = "0.1.0"
+version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ee11dfb320e18ed0c385c38fe5ed1d2049bf61c7b1c5e33c9c07db2c106cffc5"
+checksum = "66a71b865c98d749b7ae975b8ae88900437675832e37a9544f3537faff2589cf"
 dependencies = [
  "misaki-rs",
  "ort",
@@ -564,9 +564,9 @@ dependencies = [
 
 [[package]]
 name = "vie-runtime"
-version = "0.1.0"
+version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dda788bdd48c204b5f32f823068d06ae63fa973d9093a871484f8c65b910f78f"
+checksum = "c71d2d3c98929a726e4d34d9968f8a7a6ec295973c89560df4455698052d7ff8"
 dependencies = [
  "ort",
 ]
