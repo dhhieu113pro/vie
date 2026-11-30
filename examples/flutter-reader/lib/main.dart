@@ -1,7 +1,5 @@
-import 'dart:io';
-
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'reader.dart';
 
@@ -48,15 +46,18 @@ class _VieDemoState extends State<VieDemo> {
     });
     String result;
     try {
-      final models = await _native.invokeMethod<String>('prepare');
-      if (models == null) throw StateError('Missing model directory');
-      final output = '${Directory.systemTemp.path}/vie-demo.wav';
+      final paths = await _native.invokeMapMethod<String, String>('prepare');
+      final models = paths?['models'];
+      final output = paths?['output'];
+      if (models == null || output == null) {
+        throw StateError('Missing model or output path');
+      }
       final seconds = await generateKokoro(models, text, output);
       result = 'Wrote ${seconds.toStringAsFixed(2)} s of audio to $output';
     } catch (error) {
       result = error.toString();
-      debugPrint(result);
     }
+    debugPrint(result);
     if (!mounted) return;
     setState(() {
       _busy = false;

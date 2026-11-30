@@ -37,7 +37,8 @@ class MainActivity : FlutterActivity() {
                         pending.delete()
                     }
                 }
-                result.success(models.absolutePath)
+                val output = File(cacheDir, "vie-demo.wav")
+                result.success(mapOf("models" to models.absolutePath, "output" to output.absolutePath))
             } catch (error: Exception) {
                 result.error("VIE_SETUP", error.message, null)
             }

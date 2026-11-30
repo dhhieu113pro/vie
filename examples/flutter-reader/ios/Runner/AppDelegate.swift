@@ -20,7 +20,8 @@ import UIKit
         result(FlutterError(code: "VIE_SETUP", message: "Missing bundled models", details: nil))
         return
       }
-      result(models.path)
+      let output = FileManager.default.temporaryDirectory.appendingPathComponent("vie-demo.wav")
+      result(["models": models.path, "output": output.path])
     }
     modelsChannel = channel
   }
