@@ -157,7 +157,7 @@ For Android, run [the NDK build script](../scripts/build-android.sh) on Linux x6
 or download the matching native artifact from [GitHub Actions](https://github.com/dhhieu113pro/vie/actions).
 Bundle the shared libraries for the target ABI and stage models in a directory
 your app can read. On iOS, [the iOS build script](../scripts/build-ios-reader.sh)
-produces a static reader archive. Link that archive with the ONNX Runtime
+produces the static reader archive `libvieffi.a`. Link it with the ONNX Runtime
 framework for the device or simulator.
 
 ## Use a Rust engine directly
@@ -293,3 +293,9 @@ The [Flutter reader project](../examples/flutter-reader) generates a Kokoro
 WAV on Android and iOS. Its guide covers downloading the model and voice,
 staging the native runtime, running the app, and extracting the WAV. The
 Android and iOS simulator jobs launch the app and upload the WAVs it produces.
+
+## Run Kokoro in the browser
+
+The [WebAssembly example](../examples/web-kokoro) uses Vie's Rust text and voice
+preprocessing with ONNX Runtime Web for inference. Follow the guide to stage the
+Kokoro model, generate a WAV, and check the result in Chromium.

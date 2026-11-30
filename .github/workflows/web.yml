@@ -1,0 +1,66 @@
+name: Vie WebAssembly
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/web.yml'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'crates/vie-kokoro/**'
+      - 'crates/vie-web/**'
+      - 'examples/web-kokoro/**'
+      - 'scripts/fetch-hosted-pack.py'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/web.yml'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'crates/vie-kokoro/**'
+      - 'crates/vie-web/**'
+      - 'examples/web-kokoro/**'
+      - 'scripts/fetch-hosted-pack.py'
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    name: Browser synthesis
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build the Rust WebAssembly module
+        run: |
+          cargo build --locked --release --target wasm32-unknown-unknown -p vie-web
+          archive=wasm-bindgen-0.2.126-x86_64-unknown-linux-musl.tar.gz
+          release=https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.126
+          curl -fsSL --retry 3 "$release/$archive" -o "$RUNNER_TEMP/$archive"
+          curl -fsSL --retry 3 "$release/$archive.sha256sum" -o "$RUNNER_TEMP/$archive.sha256sum"
+          expected=$(cut -d ' ' -f 1 "$RUNNER_TEMP/$archive.sha256sum")
+          printf '%s  %s\n' "$expected" "$RUNNER_TEMP/$archive" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/${archive%.tar.gz}/wasm-bindgen" --target web \
+            --out-dir examples/web-kokoro/pkg target/wasm32-unknown-unknown/release/vie_web.wasm
+      - name: Stage Kokoro and its voices
+        run: python3 scripts/fetch-hosted-pack.py kokoro examples/web-kokoro/models
+      - name: Synthesize speech in Chromium
+        working-directory: examples/web-kokoro
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: speech-webassembly
+          path: examples/web-kokoro/test-results/vie-web.wav
+          if-no-files-found: error

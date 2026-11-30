@@ -8,11 +8,13 @@ description = "Local speech synthesis with the Kokoro ONNX model"
 repository = "https://github.com/dhhieu113pro/vie"
 
 [dependencies]
-vie-runtime = { path = "../vie-runtime", version = "0.2.0" }
 serde_json = "1"
 misaki-rs = { version = "0.11", default-features = false }
 
-[target.'cfg(not(any(target_os = "ios", all(target_os = "macos", target_arch = "x86_64"))))'.dependencies]
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+vie-runtime = { path = "../vie-runtime", version = "0.2.0" }
+
+[target.'cfg(not(any(target_os = "ios", target_arch = "wasm32", all(target_os = "macos", target_arch = "x86_64"))))'.dependencies]
 ort = { version = "=2.0.0-rc.15", default-features = false, features = ["load-dynamic", "api-31"] }
 
 [target.'cfg(all(target_os = "macos", target_arch = "x86_64"))'.dependencies]
