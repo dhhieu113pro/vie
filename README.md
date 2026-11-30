@@ -26,6 +26,7 @@ The [integration guide](docs/integrating.md) covers engine selection, model
 setup, Rust dependencies, and the reader ABI. Try the
 [Rust Kokoro CLI](examples/rust-kokoro) or the
 [Python reader CLI](examples/python-reader) to generate a WAV.
+The [Flutter example](examples/flutter-reader) runs on Android and iOS.
 
 ## Build and verify
 

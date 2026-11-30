@@ -1,0 +1,3 @@
+// Keep the statically linked C ABI visible to Dart's DynamicLibrary.process().
+ENABLE_DEBUG_DYLIB = NO
+OTHER_LDFLAGS = $(inherited) "$(SRCROOT)/Native/$(PLATFORM_NAME)/libvieneu_ffi.a" -Wl,-export_dynamic -Wl,-u,_vieneu_reader_open -Wl,-u,_vieneu_reader_synthesize -Wl,-u,_vieneu_reader_close -Wl,-u,_vieneu_free -lc++

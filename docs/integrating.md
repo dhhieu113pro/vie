@@ -176,3 +176,10 @@ filename for your platform. To verify an integration, generate a WAV with
 each engine you use and check the sample rate against the table. The
 [Actions workflow](../.github/workflows/core.yml) runs that check and uploads
 the files as `speech-*` artifacts.
+
+## Run the Flutter example
+
+The [Flutter reader project](../examples/flutter-reader) generates a Kokoro
+WAV on Android and iOS. Its guide covers downloading the model and voice,
+staging the native runtime, running the app, and extracting the WAV. The
+Android and iOS simulator jobs launch the app and upload the WAVs it produces.
