@@ -2,7 +2,7 @@
 //! mono (≤ 30 s cap @ source sr) → speaker_fbank (mean-normed 16 kHz fbank)
 //! → graph "input" (1,T,80) → "output" (1,192).
 
-use vieneu_core::speaker::SpeakerSession;
+use vie_vieneu_turbo::speaker::SpeakerSession;
 
 fn repo_root() -> std::path::PathBuf {
     std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -17,10 +17,10 @@ fn embed_battery01() {
             vieneu_platform::ort_dylib_path(&repo_root()),
         );
     }
-    let ort = vieneu_core::OrtEnv::from_env().unwrap();
+    let ort = vie_vieneu_turbo::OrtEnv::from_env().unwrap();
     let path = repo_root().join("models/vieneu_turbo/speaker_encoder.onnx");
     let sess = SpeakerSession::load(&path, &ort).expect("speaker load");
-    let (wav, sr) = vieneu_core::audio::read_wav_mono(
+    let (wav, sr) = vie_vieneu_turbo::audio::read_wav_mono(
         &repo_root().join("crates/vie-vieneu-turbo/tests/fixtures/battery-01/out.wav"),
     )
     .unwrap();

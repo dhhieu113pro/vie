@@ -1,4 +1,4 @@
-use vieneu_supertonic::engine::{encode, sample_noise};
+use vie_supertonic::engine::{encode, sample_noise};
 
 #[test]
 fn encode_maps_codepoints_through_indexer_and_drops_unknown() {

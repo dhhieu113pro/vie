@@ -1,5 +1,5 @@
-use vieneu_kokoro::assets::load_vocab;
-use vieneu_kokoro::text::{chunk_phonemes, phonemize, tokenize, LANGUAGES};
+use vie_kokoro::assets::load_vocab;
+use vie_kokoro::text::{chunk_phonemes, phonemize, tokenize, LANGUAGES};
 
 #[test]
 fn phonemizes_english_text() {

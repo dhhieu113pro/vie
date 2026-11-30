@@ -3,7 +3,7 @@
 //! vieneu_utils/core_utils.py + phonemize_text.py), at the brief's options
 //! (target 200 phoneme-chars, chunks < 20 join a neighbour).
 
-use vieneu_core::chunk_phonemes;
+use vie_vieneu_turbo::chunk_phonemes;
 
 fn sentence(words: &[&str]) -> String {
     let mut s = words.join(" ");
@@ -127,7 +127,7 @@ fn internet_word_not_split() {
 
 #[test]
 fn debug_phoneme_output() {
-    use vieneu_core::tokenize::phonemize_with_emotions;
+    use vie_vieneu_turbo::tokenize::phonemize_with_emotions;
     use std::env;
     let dict_path = env::var_os("SEA_G2P_BIN")
         .map(std::path::PathBuf::from)
@@ -147,7 +147,7 @@ fn debug_phoneme_output() {
 
 #[test]
 fn gap_kinds_match_boundary_types() {
-    use vieneu_core::{chunk_phonemes_with_gaps, GapKind};
+    use vie_vieneu_turbo::{chunk_phonemes_with_gaps, GapKind};
     // Two paragraph breaks; each para ≥ min_chars so nothing merges.
     let para = "mˈəː4 tʃˈuːd kwb. ɡʊd tʃˈoɪs fˈɔː ʌv ɛvri wˈʌn bɪkˈɔːz.".to_string();
     let (chunks, kinds) = chunk_phonemes_with_gaps(&format!("{para}\n{para}\n{para}"));
@@ -174,7 +174,7 @@ fn gap_kinds_match_boundary_types() {
 
 #[test]
 fn emotion_bracket_cues_map_to_tokens() {
-    use vieneu_core::tokenize::phonemize_with_emotions;
+    use vie_vieneu_turbo::tokenize::phonemize_with_emotions;
     let dict_path = std::env::var_os("SEA_G2P_BIN")
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|| vieneu_platform::repo_root().join("models/sea_g2p.bin"));
@@ -203,7 +203,7 @@ fn emotion_bracket_cues_map_to_tokens() {
 /// the boundary inserts a pause instead. Count every mark across the parts.
 #[test]
 fn punct_survives_chunk_boundaries() {
-    use vieneu_core::{chunk_phonemes_with_gaps, GapKind};
+    use vie_vieneu_turbo::{chunk_phonemes_with_gaps, GapKind};
     // para 1 = three sentences long enough to pack as [s1+s2] then [s3] →
     // a Sentence gap between them and a Para gap before the second paragraph
     let text = "Tục ngữ có câu: Đi một ngày đàng học một sàng khôn, nghe loài \

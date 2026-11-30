@@ -1,6 +1,6 @@
 [package]
 name = "vie-vieneu-turbo"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license.workspace = true
 license-file.workspace = true
@@ -9,12 +9,8 @@ repository = "https://github.com/dhhieu113pro/vie"
 links = "vieneu-core"
 exclude = ["tests/fixtures/**", "tests/fixtures.sha256"]
 
-[lib]
-name = "vieneu_core"
-path = "src/lib.rs"
-
 [dependencies]
-vie-runtime = { path = "../vie-runtime", version = "0.1.0" }
+vie-runtime = { path = "../vie-runtime", version = "0.2.0" }
 tokenizers = { version = "0.21", default-features = false, features = ["onig"] }
 serde_json = "1"
 rand = "0.8"

@@ -2,14 +2,14 @@
 
 use std::collections::BTreeMap;
 
-use vieneu_kokoro::engine::{
+use vie_kokoro::engine::{
     build_inputs, trim_silence, DEFAULT_SPEED, DEFAULT_VOICE, SILENCE_BETWEEN_CHUNKS_S,
 };
-use vieneu_kokoro::{assets, text};
+use vie_kokoro::{assets, text};
 
 #[test]
 fn rejects_invalid_speed_before_anything_else() {
-    let mut engine = vieneu_kokoro::KokoroEngine::new_for_tests();
+    let mut engine = vie_kokoro::KokoroEngine::new_for_tests();
     for speed in [0.4, 2.1, 0.0, f32::NAN] {
         let err = engine
             .synthesize("Hello", Some(DEFAULT_VOICE), None, speed)
@@ -23,7 +23,7 @@ fn rejects_invalid_speed_before_anything_else() {
 
 #[test]
 fn rejects_unknown_voice() {
-    let mut engine = vieneu_kokoro::KokoroEngine::new_for_tests();
+    let mut engine = vie_kokoro::KokoroEngine::new_for_tests();
     let err = engine
         .synthesize("Hello", Some("nope"), None, DEFAULT_SPEED)
         .unwrap_err();
@@ -32,7 +32,7 @@ fn rejects_unknown_voice() {
 
 #[test]
 fn empty_or_oov_text_short_circuits_without_session() {
-    let mut engine = vieneu_kokoro::KokoroEngine::new_for_tests();
+    let mut engine = vie_kokoro::KokoroEngine::new_for_tests();
     assert!(engine
         .synthesize("", Some(DEFAULT_VOICE), None, DEFAULT_SPEED)
         .unwrap()
@@ -68,7 +68,7 @@ fn graph_inputs_are_padded_and_style_is_selected_by_length() {
 
 #[test]
 fn spanish_voice_selects_spanish_without_explicit_language() {
-    let mut engine = vieneu_kokoro::KokoroEngine::new_for_tests();
+    let mut engine = vie_kokoro::KokoroEngine::new_for_tests();
     // Spanish G2P discards punctuation-only text; the English G2P does not.
     // Reaching the empty-output path proves the voice prefix picked `es`.
     let out = engine
@@ -83,7 +83,7 @@ fn spanish_voice_selects_spanish_without_explicit_language() {
 
 #[test]
 fn validation_uses_real_g2p_but_no_session() {
-    let mut engine = vieneu_kokoro::KokoroEngine::new_for_tests();
+    let mut engine = vie_kokoro::KokoroEngine::new_for_tests();
     // Phonemization succeeds, then loading voice/style fails — no session needed.
     let err = engine
         .synthesize("Hello world", Some(DEFAULT_VOICE), None, DEFAULT_SPEED)

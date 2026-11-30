@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use vieneu_core::{load_voice_pack, synthesize, Inventory, Opts, OrtEnv, TurboStreamSession};
+use vie_vieneu_turbo::{load_voice_pack, synthesize, Inventory, Opts, OrtEnv, TurboStreamSession};
 
 fn repo_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")

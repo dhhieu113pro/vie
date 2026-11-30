@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use vieneu_supertonic::SupertonicEngine;
+use vie_supertonic::SupertonicEngine;
 
 #[test]
 fn synthesizes_vietnamese_with_real_models() {

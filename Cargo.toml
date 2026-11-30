@@ -9,7 +9,7 @@ members = [
     "crates/vie-kokoro",
     "crates/vie-supertonic",
     "crates/vieneu-cli",
-    "crates/vieneu-ffi",
+    "crates/vieffi",
 ]
 exclude = ["examples/rust-kokoro", "third_party"]
 

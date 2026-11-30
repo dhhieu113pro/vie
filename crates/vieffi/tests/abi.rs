@@ -9,10 +9,10 @@ use std::os::raw::{c_char, c_int};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard};
 
-use vieneu_ffi::{
+use vieffi::{
     vieneu_enroll, vieneu_free, vieneu_free_handle, vieneu_load, vieneu_synthesize,
 };
-use vieneu_ffi::vieneu_core;
+use vieffi::vie_vieneu_turbo;
 
 const ORT_VAR: &str = "ORT_DYLIB_PATH";
 const G2P_VAR: &str = "SEA_G2P_LIB";
@@ -70,7 +70,7 @@ fn native_dylibs_present() -> bool {
 /// sea_g2p.bin file, lib/{libonnxruntime.so, libsea_g2p_rs.so} symlinks.
 /// Returns the dir and a cleanup guard.
 fn assemble_app_root(tag: &str) -> (PathBuf, String) {
-    let dir = std::env::temp_dir().join(format!("vieneu-ffitest-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("vieffitest-{tag}-{}", std::process::id()));
     let cleanup = dir.display().to_string();
     let app = dir.join("app_root");
     std::fs::create_dir_all(app.join("moss_onnx")).unwrap();
@@ -255,13 +255,13 @@ fn new_err_out() -> Box<*mut c_char> {
 fn ffi_unknown_voice_slug() {
     let voices = std::env::temp_dir().join(format!("ffi-slug-{}", std::process::id()));
     std::fs::create_dir_all(&voices).unwrap();
-    let e = vieneu_ffi::resolve_voice_dir(&voices, "no_such_pack").unwrap_err();
+    let e = vieffi::resolve_voice_dir(&voices, "no_such_pack").unwrap_err();
     assert!(
         e.contains("voice pack") && e.contains("no_such_pack"),
         "unknown slug must name pack+slug, got: {e}"
     );
     // Path traversal (`../x`) must fail out of the voices dir resolution.
-    let e = vieneu_ffi::resolve_voice_dir(&voices, "../escape").unwrap_err();
+    let e = vieffi::resolve_voice_dir(&voices, "../escape").unwrap_err();
     assert!(
         e.contains("voice pack"),
         "traversal slug must be a pack-resolution error, got: {e}"
@@ -270,7 +270,7 @@ fn ffi_unknown_voice_slug() {
     // check alone misses them: join(".") = the voices dir, join("..") =
     // app_root — both must fail HERE, before any graph work (Review Focus 3).
     for slug in [".", ".."] {
-        let e = vieneu_ffi::resolve_voice_dir(&voices, slug).unwrap_err();
+        let e = vieffi::resolve_voice_dir(&voices, slug).unwrap_err();
         assert!(
             e.contains("voice pack"),
             "`{slug}` slug must not escape the voices dir, got: {e}"
@@ -289,7 +289,7 @@ fn ffi_synthesize_battery01() {
     }
     let _g = env_guard();
     clear_env();
-    let dir = std::env::temp_dir().join(format!("vieneu-ffitest-synth-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("vieffitest-synth-{}", std::process::id()));
     let cleanup = dir.display().to_string();
     let app = dir.join("app_root");
     std::fs::create_dir_all(app.join("lib")).unwrap();
@@ -391,11 +391,11 @@ fn take_synth(s: *mut c_char, err: *mut c_char) -> String {
 /// refusals live in pure helpers.
 #[test]
 fn ffi_enroll_name_rules() {
-    let e = vieneu_ffi::validate_enroll_name("").unwrap_err();
+    let e = vieffi::validate_enroll_name("").unwrap_err();
     assert!(e.contains("empty"), "empty name: {e}");
-    let e = vieneu_ffi::validate_enroll_name("a".repeat(41).as_str()).unwrap_err();
+    let e = vieffi::validate_enroll_name("a".repeat(41).as_str()).unwrap_err();
     assert!(e.contains("40"), "41-char name must name the 40 limit: {e}");
-    let e = vieneu_ffi::validate_enroll_name("bad—name").unwrap_err();
+    let e = vieffi::validate_enroll_name("bad—name").unwrap_err();
     assert!(e.contains("em dash"), "em-dash name: {e}");
     // A voice name IS a voice pack slug: `.' / `..' would write the pack
     // outside voices/<name>/ — rejected with the name rules. Names carrying
@@ -403,18 +403,18 @@ fn ffi_enroll_name_rules() {
     // build the pack outside voices/, and resolve_voice_dir could never
     // find it again).
     for name in [".", "..", "../x", "a/b", "x\\y"] {
-        let e = vieneu_ffi::validate_enroll_name(name).unwrap_err();
+        let e = vieffi::validate_enroll_name(name).unwrap_err();
         assert!(e.contains(name), "name {name:?} must be rejected: {e}");
     }
-    vieneu_ffi::validate_enroll_name("ok-name").expect("valid name rejected");
+    vieffi::validate_enroll_name("ok-name").expect("valid name rejected");
     // pack-dir refusal wording (mirror of the CLI's --force gate)
     let dir = std::env::temp_dir().join(format!("ffi-pack-{}", std::process::id()));
     std::fs::create_dir_all(dir.join("full")).unwrap();
     std::fs::write(dir.join("full/foo"), b"x").unwrap();
-    let e = vieneu_ffi::check_pack_dir(&dir.join("full"), false).unwrap_err();
+    let e = vieffi::check_pack_dir(&dir.join("full"), false).unwrap_err();
     assert!(e.contains("force"), "non-empty dir refusal must mention force: {e}");
-    vieneu_ffi::check_pack_dir(&dir.join("full"), true).expect("force must allow overwrite");
-    vieneu_ffi::check_pack_dir(&dir.join("absent"), false).expect("fresh dir allowed");
+    vieffi::check_pack_dir(&dir.join("full"), true).expect("force must allow overwrite");
+    vieffi::check_pack_dir(&dir.join("absent"), false).expect("fresh dir allowed");
 }
 
 /// Loads a handle over an app_root assembled for enroll+synthesize; used by
@@ -429,7 +429,7 @@ fn enroll_app_root(tag: &str) -> Option<(PathBuf, /*cleanup*/ PathBuf)> {
         eprintln!("skip enroll test {tag}: device artifacts absent");
         return None;
     }
-    let dir = std::env::temp_dir().join(format!("vieneu-ffitest-enroll-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("vieffitest-enroll-{tag}-{}", std::process::id()));
     let app = dir.join("app_root");
     std::fs::create_dir_all(app.join("lib")).unwrap();
     std::fs::create_dir_all(app.join("voices")).unwrap();
@@ -461,7 +461,7 @@ fn ffi_enroll_zero_clip() {
     let h = unsafe { vieneu_load(p.as_ptr(), &mut *err) };
     assert!(!h.is_null(), "load failed: {}", take_err(*err));
     let zero = dir.join("zero.wav");
-    vieneu_core::save_wav(&[0.0; 96_000], 48_000, &zero).unwrap();
+    vie_vieneu_turbo::save_wav(&[0.0; 96_000], 48_000, &zero).unwrap();
     let res = unsafe {
         vieneu_enroll(h, cstring(zero.to_str().unwrap()).as_ptr(), cstring("ffi-zero").as_ptr(), 0, &mut *err)
     };

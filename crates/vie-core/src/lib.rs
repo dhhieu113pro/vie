@@ -7,8 +7,8 @@
 pub use vie_runtime::OrtEnv;
 
 #[cfg(feature = "vieneu")]
-pub use vieneu_core as vieneu;
+pub use vie_vieneu_turbo as vieneu;
 #[cfg(feature = "kokoro")]
-pub use vieneu_kokoro as kokoro;
+pub use vie_kokoro as kokoro;
 #[cfg(feature = "supertonic")]
-pub use vieneu_supertonic as supertonic;
+pub use vie_supertonic as supertonic;

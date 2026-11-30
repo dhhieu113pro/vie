@@ -1,18 +1,14 @@
 [package]
 name = "vie-kokoro"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license.workspace = true
 license-file.workspace = true
 description = "Local speech synthesis with the Kokoro ONNX model"
 repository = "https://github.com/dhhieu113pro/vie"
 
-[lib]
-name = "vieneu_kokoro"
-path = "src/lib.rs"
-
 [dependencies]
-vie-runtime = { path = "../vie-runtime", version = "0.1.0" }
+vie-runtime = { path = "../vie-runtime", version = "0.2.0" }
 serde_json = "1"
 misaki-rs = { version = "0.11", default-features = false }
 

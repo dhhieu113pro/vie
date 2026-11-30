@@ -1,5 +1,5 @@
 //! `ffi_host` — the dart:ffi call pattern, proven outside Dart: dlopen the
-//! built `libvieneu_ffi.so`, resolve the five symbols by NAME at runtime,
+//! built `libvieffi.so`, resolve the five symbols by NAME at runtime,
 //! then load → synthesize → enroll → synthesize → free. Every symbol found
 //! here by name is symbol-for-symbol what Dart's DynamicLibrary.lookup does.
 //!

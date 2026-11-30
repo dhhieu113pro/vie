@@ -8,7 +8,7 @@
 fn speaker_fbank_sine_dims() {
     let n = 48_000; // 1 s @48 kHz → 16 kHz exactly
     let x: Vec<f32> = (0..n).map(|i| (2.0 * std::f32::consts::PI * 220.0 * i as f32 / 48_000.0).sin()).collect();
-    let f = vieneu_core::fbank::speaker_fbank(&x, 48_000).expect("fbank");
+    let f = vie_vieneu_turbo::fbank::speaker_fbank(&x, 48_000).expect("fbank");
     // snip_edges=true: T = floor((N-400)/160)+1 = floor(15600/160)+1 = 98 (knf default 25ms len, 10ms shift)
     assert_eq!(f.len(), 98, "frame count per snip_edges");
     assert!(f.iter().all(|row| row.len() == 80), "80 mel bins");
@@ -17,7 +17,7 @@ fn speaker_fbank_sine_dims() {
 
 #[test]
 fn speaker_fbank_rejects_too_short() {
-    let err = vieneu_core::fbank::speaker_fbank(&[0.0; 100], 48_000).unwrap_err();
+    let err = vie_vieneu_turbo::fbank::speaker_fbank(&[0.0; 100], 48_000).unwrap_err();
     assert!(err.contains("too short"), "got: {err}");
     // mirrors audio_utils.py:84-87: the message quotes the resampled 16 kHz count
     assert!(err.contains("16000"), "names the resampled rate, got: {err}");
@@ -40,7 +40,7 @@ fn speaker_fbank_mean_norm_inner() {
             (s as f32 / u32::MAX as f32 - 0.5) * 0.3
         })
         .collect();
-    let f = vieneu_core::fbank::speaker_fbank(&x, 48_000).expect("fbank");
+    let f = vie_vieneu_turbo::fbank::speaker_fbank(&x, 48_000).expect("fbank");
     assert!(f.len() >= 100);
     for bin in 0..80 {
         let col: f32 = f.iter().map(|row| row[bin]).sum::<f32>() / f.len() as f32;

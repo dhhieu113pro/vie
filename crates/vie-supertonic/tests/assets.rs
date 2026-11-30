@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::PathBuf;
 
-use vieneu_supertonic::assets::{load_config, load_indexer, load_styles};
+use vie_supertonic::assets::{load_config, load_indexer, load_styles};
 
 fn temp_dir(tag: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("supertonic-assets-{tag}-{}", std::process::id()));

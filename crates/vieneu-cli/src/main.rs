@@ -98,14 +98,14 @@ fn enroll_run(argv: &[String]) -> Result<(), String> {
     }
 
     // WAV format check before any model load (Review Focus 1)
-    let (wav, sr) = vieneu_core::read_wav_mono(&ref_audio)?;
+    let (wav, sr) = vie_vieneu_turbo::read_wav_mono(&ref_audio)?;
 
     let t0 = Instant::now();
-    let ort = vieneu_core::OrtEnv::from_env()?;
-    let inv = vieneu_core::Inventory::from_models_dir(&models.join("vieneu_turbo"))?;
-    let mut assets = vieneu_core::enroll::load_assets(&inv, &ort)?;
-    let mut pack = vieneu_core::enroll::enroll_clip(&inv, &mut assets, &wav, sr, !no_denoise)?;
-    vieneu_core::save_voice_pack(&pack_dir, &pack)?;
+    let ort = vie_vieneu_turbo::OrtEnv::from_env()?;
+    let inv = vie_vieneu_turbo::Inventory::from_models_dir(&models.join("vieneu_turbo"))?;
+    let mut assets = vie_vieneu_turbo::enroll::load_assets(&inv, &ort)?;
+    let mut pack = vie_vieneu_turbo::enroll::enroll_clip(&inv, &mut assets, &wav, sr, !no_denoise)?;
+    vie_vieneu_turbo::save_voice_pack(&pack_dir, &pack)?;
     pack.dir = pack_dir.clone();
 
     let secs = t0.elapsed().as_secs_f64();
@@ -181,22 +181,22 @@ fn cli(argv: &[String]) -> Result<(), String> {
     let dict = std::env::var_os("SEA_G2P_BIN")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("third_party/sea-g2p/python/sea_g2p/sea_g2p.bin"));
-    let ort = vieneu_core::OrtEnv::from_env()?;
-    let inv = vieneu_core::Inventory::from_models_dir(&models.join("vieneu_turbo"))?;
-    let voice_pack = vieneu_core::load_voice_pack(&voice)?;
-    let opts = vieneu_core::Opts {
+    let ort = vie_vieneu_turbo::OrtEnv::from_env()?;
+    let inv = vie_vieneu_turbo::Inventory::from_models_dir(&models.join("vieneu_turbo"))?;
+    let voice_pack = vie_vieneu_turbo::load_voice_pack(&voice)?;
+    let opts = vie_vieneu_turbo::Opts {
         dict_path: dict,
         codec_dir: models.join("moss_onnx"),
         max_frames: 300,
     };
 
     let t0 = Instant::now();
-    let codes = vieneu_core::synthesize_codes(&text, voice_pack, &opts, &ort, &inv)?;
-    let mut acoustic = vieneu_core::AcousticSession {};
-    let frames = vieneu_core::render(&codes, &mut acoustic)?;
-    let mut codec = vieneu_core::CodecSession::from_env(&opts.codec_dir, &ort)?;
-    let samples = vieneu_core::codec_decode(&frames, &mut codec)?;
-    vieneu_core::save_wav(&samples, 48000, &out)?;
+    let codes = vie_vieneu_turbo::synthesize_codes(&text, voice_pack, &opts, &ort, &inv)?;
+    let mut acoustic = vie_vieneu_turbo::AcousticSession {};
+    let frames = vie_vieneu_turbo::render(&codes, &mut acoustic)?;
+    let mut codec = vie_vieneu_turbo::CodecSession::from_env(&opts.codec_dir, &ort)?;
+    let samples = vie_vieneu_turbo::codec_decode(&frames, &mut codec)?;
+    vie_vieneu_turbo::save_wav(&samples, 48000, &out)?;
 
     if let Some(p) = codes_out {
         let mut out_s = String::new();

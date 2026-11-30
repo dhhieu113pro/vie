@@ -1,5 +1,5 @@
 //! Task 4 host smoke: `ffi_host` is the `dart:ffi` call pattern — a binary
-//! that dlopens the built `libvieneu_ffi.so`, resolves the five symbols by
+//! that dlopens the built `libvieffi.so`, resolves the five symbols by
 //! NAME, and drives load → synthesize → enroll → synthesize → free. The test
 //! builds/reuses the release artifacts, then runs the host as a child process.
 //! Device-gated: model graphs + fixtures + ORT dylib must be present.
@@ -29,7 +29,7 @@ fn host_smoke_load_synth_enroll_synth() {
     // Build/reuse the released cdylib + host binary.
     let root = repo_root();
     let out = Command::new("cargo")
-        .args(["build", "-p", "vieneu-ffi", "--release"])
+        .args(["build", "-p", "vieffi", "--release"])
         .current_dir(&root)
         .output()
         .expect("cargo build");
@@ -44,7 +44,7 @@ fn host_smoke_load_synth_enroll_synth() {
 
     // Assemble the app_root the host will load from (fresh — enroll writes here).
     let dir = std::env::temp_dir()
-        .join(format!("vieneu-ffihost-{}", std::process::id()));
+        .join(format!("vieffihost-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let app = dir.join("app_root");
     std::fs::create_dir_all(app.join("lib")).unwrap();

@@ -1,5 +1,5 @@
-//! `vieneu-ffi` — the whole public surface of the Rust TTS engine as a
-//! plain C ABI over `vieneu-core` (spec: `docs/specs/2026-10-30-vieneu-ffi-design.md`).
+//! `vieffi` — the whole public surface of the Rust TTS engine as a
+//! plain C ABI over `vieneu-core` (spec: `docs/specs/2026-10-30-vieffi-design.md`).
 //! Re-composes core exactly the way `vieneu-cli/src/main.rs` does; the handle
 //! holds `OrtEnv` + `Inventory` + `Opts` only, while graph sessions open per
 //! call and drop on return (spec Memory ruling).
@@ -11,7 +11,7 @@ use std::sync::Mutex;
 
 mod reader;
 
-pub use vieneu_core;
+pub use vie_vieneu_turbo;
 pub use reader::{vieneu_reader_close, vieneu_reader_open, vieneu_reader_synthesize};
 
 /// Opaque outside the crate: the Dart side only ever sees the pointer.
@@ -19,9 +19,9 @@ pub use reader::{vieneu_reader_close, vieneu_reader_open, vieneu_reader_synthesi
 #[allow(dead_code)]
 pub struct Handle {
     app_root: PathBuf,
-    ort: vieneu_core::OrtEnv,
-    inv: vieneu_core::Inventory,
-    opts: vieneu_core::Opts,
+    ort: vie_vieneu_turbo::OrtEnv,
+    inv: vie_vieneu_turbo::Inventory,
+    opts: vie_vieneu_turbo::Opts,
     /// Builder call 4 ruling: one Mutex serializes synthesize/enroll so two
     /// concurrent calls cannot stack ~1.5 GB sessions on the phone floor.
     lock: Mutex<()>,
@@ -109,13 +109,13 @@ fn assemble(app_root: &std::path::Path) -> Result<Handle, String> {
         return Err(format!("missing sea_g2p.bin: {}", dict.display()));
     }
     resolve_libs(app_root)?;
-    let ort = vieneu_core::OrtEnv::from_env()?;
-    let inv = vieneu_core::Inventory::from_models_dir(&app_root.join("vieneu_turbo"))?;
+    let ort = vie_vieneu_turbo::OrtEnv::from_env()?;
+    let inv = vie_vieneu_turbo::Inventory::from_models_dir(&app_root.join("vieneu_turbo"))?;
     Ok(Handle {
         app_root: app_root.to_path_buf(),
         ort,
         inv,
-        opts: vieneu_core::Opts {
+        opts: vie_vieneu_turbo::Opts {
             dict_path: dict,
             codec_dir: app_root.join("moss_onnx"),
             max_frames: 300,
@@ -193,16 +193,16 @@ fn synthesize_call(
         Ok(g) => g,
         Err(p) => p.into_inner(),
     };
-    let pack = vieneu_core::load_voice_pack(&pack_dir)?;
-    let codes = vieneu_core::synthesize_codes(text, pack, &h.opts, &h.ort, &h.inv)?;
+    let pack = vie_vieneu_turbo::load_voice_pack(&pack_dir)?;
+    let codes = vie_vieneu_turbo::synthesize_codes(text, pack, &h.opts, &h.ort, &h.inv)?;
     if let Some(p) = codes_out {
         dump_codes(&codes, Path::new(p))?;
     }
-    let mut acoustic = vieneu_core::AcousticSession {};
-    let frames = vieneu_core::render(&codes, &mut acoustic)?;
-    let mut codec = vieneu_core::CodecSession::from_env(&h.opts.codec_dir, &h.ort)?;
-    let samples = vieneu_core::codec_decode(&frames, &mut codec)?;
-    vieneu_core::save_wav(&samples, 48000, Path::new(out_wav))?;
+    let mut acoustic = vie_vieneu_turbo::AcousticSession {};
+    let frames = vie_vieneu_turbo::render(&codes, &mut acoustic)?;
+    let mut codec = vie_vieneu_turbo::CodecSession::from_env(&h.opts.codec_dir, &h.ort)?;
+    let samples = vie_vieneu_turbo::codec_decode(&frames, &mut codec)?;
+    vie_vieneu_turbo::save_wav(&samples, 48000, Path::new(out_wav))?;
     let secs = samples.len() as f64 / 48000.0;
     let cap = (codes.len() as u32 >= h.opts.max_frames) as u32; // Builder call 3
     Ok(format!(
@@ -307,13 +307,13 @@ fn enroll_call(h: &Handle, ref_audio: &str, name: &str, force: bool) -> Result<S
     };
     check_pack_dir(&pack_dir, force)?;
     // WAV read before any model load (same order the CLI enforces).
-    let (wav, sr) = vieneu_core::read_wav_mono(Path::new(ref_audio))?;
+    let (wav, sr) = vie_vieneu_turbo::read_wav_mono(Path::new(ref_audio))?;
     let t0 = Instant::now();
-    let mut assets = vieneu_core::enroll::load_assets(&h.inv, &h.ort)?;
+    let mut assets = vie_vieneu_turbo::enroll::load_assets(&h.inv, &h.ort)?;
     // The FFI takes no denoise switch: greedy-only v1 = the CLI's default
     // (`denoise = true`), the result string carries the bool for ABI v2.
-    let mut pack = vieneu_core::enroll::enroll_clip(&h.inv, &mut assets, &wav, sr, true)?;
-    vieneu_core::save_voice_pack(&pack_dir, &pack)?;
+    let mut pack = vie_vieneu_turbo::enroll::enroll_clip(&h.inv, &mut assets, &wav, sr, true)?;
+    vie_vieneu_turbo::save_voice_pack(&pack_dir, &pack)?;
     pack.dir = pack_dir;
     let secs = t0.elapsed().as_secs_f64();
     Ok(format!("frames={} denoise=true secs={secs:.2}", pack.codes.len()))

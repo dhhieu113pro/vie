@@ -3,12 +3,12 @@
 Vie is the Rust speech synthesis runtime used by the Vie reader, its Dart
 bindings, and the HTTP service in vie app.
 It runs VieNeu Turbo and Nano for Vietnamese, Kokoro for English, and
-Supertonic 3 for multilingual speech. The existing Rust library names and C ABI
-symbols remain stable for those callers.
+Supertonic 3 for multilingual speech. Rust imports use the Cargo package name with underscores. The reader
+C ABI exports `vieneu_reader_*` functions.
 
 - `vie-vieneu-turbo` implements VieNeu inference, model loading, streaming and audio.
 - `vie-kokoro` and `vie-supertonic` implement their respective engines.
-- `vieneu-ffi` exposes the shared reader ABI. `vieneu-cli` retains the original
+- `vieffi` exposes the shared reader ABI. `vieneu-cli` retains the original
   Turbo CLI and reference tests.
 - `vieneu-g2p` and `vieneu-platform` provide phonemization and platform support.
 
@@ -19,12 +19,12 @@ can be used without pulling in the other engines.
 
 ## Integration examples
 
-Add [`vie-core` from crates.io](https://crates.io/crates/vie-core/0.1.0) in
+Add [`vie-core` from crates.io](https://crates.io/crates/vie-core/0.2.0) in
 your Rust project. Enable `vieneu`, `kokoro`, or `supertonic` for the engines
 you use.
 
 ```sh
-cargo add vie-core@0.1.0 --features kokoro
+cargo add vie-core@0.2.0 --features kokoro
 ```
 
 The [integration guide](docs/integrating.md) covers engine selection, model
@@ -48,7 +48,7 @@ staged separately from the code. To synthesize one sentence with each engine:
 
 ```sh
 python3 scripts/fetch-smoke-models.py models
-cargo run --locked --release -p vieneu-ffi --example engine_smoke -- models target/smoke
+cargo run --locked --release -p vieffi --example engine_smoke -- models target/smoke
 ```
 
 GitHub Actions builds and synthesizes speech on Windows x64, Windows ARM64,

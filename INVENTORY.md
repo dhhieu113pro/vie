@@ -8,7 +8,7 @@
   - AAR: `third_party/onnxruntime-android/` (git-ignored), dylib at `third_party/onnxruntime-android/jni/arm64-v8a/libonnxruntime.so`, verified `ELF64 / AArch64` (bionic-compatible).
   - Fetch tool: `tools/get_ort.sh` (curl `--retry 8 --retry-delay 3`; unzip in place).
 - `ort` crate: **`ort = { version = "=2.0.0-rc.15", features = ["load-dynamic", "api-31"] }`** in `crates/vie-vieneu-turbo/Cargo.toml`. Its release notes bind ORT **1.31.0** (same minor as `V` = 1.31.1); API level pinned to 31.
-- `ORT_DYLIB_PATH` env var: every process points it at the `libonnxruntime.so` path above. `vieneu_core::OrtEnv::from_env()` reads it, loads dylib, inits the environment, and caches per process (ORT allows exactly one `Environment` per process; repeat calls clone the cached one).
+- `ORT_DYLIB_PATH` env var: every process points it at the `libonnxruntime.so` path above. `vie_vieneu_turbo::OrtEnv::from_env()` reads it, loads dylib, inits the environment, and caches per process (ORT allows exactly one `Environment` per process; repeat calls clone the cached one).
 
 ## Perf
 
@@ -208,11 +208,11 @@ BEFORE the EOS break; ceiling `FRAME_CEILING=300` — `max_frames` capped at it.
   `int punc_norm` flag: the Vieneu chain always passes `true` (Python
   `SEAPipeline.run(..., punc_norm=True)`), except the emotion fragments which pass
   `false` (`phonemize_text.py:143`).
-- `vieneu_core::tokenize::phonemize_with_emotions(text, dict)` ports
+- `vie_vieneu_turbo::tokenize::phonemize_with_emotions(text, dict)` ports
   `phonemize_text.py:122-153` verbatim: `_EMOTION_SPLIT_RE` walk (bracketed tag OR
   `<|emotion_\d+|>` capture), odd parts mapped by `_emotion_tag_token` (keys at :31-35),
   attaching punctuation set :38-40, chunk-final `punc_norm()` :153.
-- `vieneu_core::tokenize::build_prompt(phonemes, voice, inv)` = §Prompt 1-2 + 4,
+- `vie_vieneu_turbo::tokenize::build_prompt(phonemes, voice, inv)` = §Prompt 1-2 + 4,
   flattened `rows[:, 0]`: `[style_id, tps] + encode(phonemes, add_special_tokens=False) +
   [tpe]` + one `audio_ref_slot` per voice frame. Channels 1..16 and `_embed_rows` are
   prefill-side (Task 10, `onnx_runtime_lite.py:240-302`).
@@ -220,8 +220,8 @@ BEFORE the EOS break; ceiling `FRAME_CEILING=300` — `max_frames` capped at it.
 ## §FFI
 
 Phase 3 chunk 1 (plan `2026-10-30-vieneu-phase3-ffi.md`, spec
-`2026-10-30-vieneu-ffi-design.md`): the whole engine surface as a plain C ABI
-in `crates/vieneu-ffi` (`crate-type = ["cdylib", "rlib"]`), re-composing
+`2026-10-30-vieffi-design.md`): the whole engine surface as a plain C ABI
+in `crates/vieffi` (`crate-type = ["cdylib", "rlib"]`), re-composing
 `vieneu-core` exactly the way `vieneu-cli/src/main.rs` does. Five symbols,
 each panic-isolated under `catch_unwind` (`lib.rs:29-38`) with owned
 `CString` outputs freed only by `vieneu_free`:
@@ -255,10 +255,10 @@ each call loads its graph sessions and drops them on return.
 voices/<slug>/, sea_g2p.bin, lib/libonnxruntime.so, lib/libsea_g2p_rs.so}` —
 preset + enrolled packs in ONE namespace `voices/`.
 
-**The dart:ffi call pattern, proven**: `crates/vieneu-ffi/src/bin/ffi_host.rs`
-dlopens `libvieneu_ffi.so`, resolves the five symbols by NAME
+**The dart:ffi call pattern, proven**: `crates/vieffi/src/bin/ffi_host.rs`
+dlopens `libvieffi.so`, resolves the five symbols by NAME
 (`libloading`), and drives load → synth → enroll → synth-with-enrolled →
-free; gate `crates/vieneu-ffi/tests/ffi_gate.rs` byte-compares `.so` vs
+free; gate `crates/vieffi/tests/ffi_gate.rs` byte-compares `.so` vs
 release-CLI outputs (codes + wav, preset + enrolled) — see the phase-3 gate
 report. Dart glue maps 1:1 onto the five symbols.
 
@@ -271,7 +271,7 @@ spec `2026-10-30-vieneu-phase4-dart-ffi-design.md`): package
   `vieneu_free` :73, `vieneu_synthesize` :79, `vieneu_enroll` :82 — the same
   by-name resolution `ffi_host.rs:70-74` proves. Handle = `Pointer<Void>`.
 - `Vieneu.load` (`lib/vieneu.dart:102`): so-path resolution order — explicit
-  `soPath`, then `VIENEU_FFI_LIB`, then bare `libvieneu_ffi.so`; NULL
+  `soPath`, then `VIENEU_FFI_LIB`, then bare `libvieffi.so`; NULL
   handle → read + `vieneu_free` the err string, throw `VieneuError(message)`
   (:120). Calls after `dispose()` throw `VieneuError('disposed')` (:157).
 - **Ownership discipline** (`lib/vieneu.dart:145-153`): `_freePtr` /

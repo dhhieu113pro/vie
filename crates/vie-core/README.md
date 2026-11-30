@@ -7,7 +7,7 @@ for Supertonic 3. The features export modules with the same names.
 Install `vie-core` from crates.io with the feature your project needs.
 
 ```sh
-cargo add vie-core@0.1.0 --features kokoro
+cargo add vie-core@0.2.0 --features kokoro
 ```
 
 The integration guide explains model setup and native libraries, with code

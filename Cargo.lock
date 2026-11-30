@@ -1465,7 +1465,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "vie-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "vie-kokoro",
  "vie-runtime",
@@ -1475,7 +1475,7 @@ dependencies = [
 
 [[package]]
 name = "vie-kokoro"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "misaki-rs",
  "ort",
@@ -1485,14 +1485,14 @@ dependencies = [
 
 [[package]]
 name = "vie-runtime"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ort",
 ]
 
 [[package]]
 name = "vie-supertonic"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ort",
  "regex",
@@ -1503,7 +1503,7 @@ dependencies = [
 
 [[package]]
 name = "vie-vieneu-turbo"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "hound",
  "knf-rs",
@@ -1524,21 +1524,21 @@ dependencies = [
 ]
 
 [[package]]
-name = "vieneu-cli"
-version = "0.1.0"
-dependencies = [
- "vie-vieneu-turbo",
- "vieneu-platform",
-]
-
-[[package]]
-name = "vieneu-ffi"
+name = "vieffi"
 version = "0.1.0"
 dependencies = [
  "libloading 0.8.9",
  "serde_json",
  "vie-kokoro",
  "vie-supertonic",
+ "vie-vieneu-turbo",
+ "vieneu-platform",
+]
+
+[[package]]
+name = "vieneu-cli"
+version = "0.1.0"
+dependencies = [
  "vie-vieneu-turbo",
  "vieneu-platform",
 ]

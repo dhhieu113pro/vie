@@ -23,12 +23,12 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard};
 
-use vieneu_core::audio::{read_wav_mono, trim_to_seconds};
-use vieneu_core::denoise::DenoiserSession;
-use vieneu_core::enroll::{enroll_clip, load_assets};
-use vieneu_core::speaker::SpeakerSession;
-use vieneu_core::{save_voice_pack, synthesize_codes, load_voice_pack, OrtEnv};
-use vieneu_core::types::Inventory;
+use vie_vieneu_turbo::audio::{read_wav_mono, trim_to_seconds};
+use vie_vieneu_turbo::denoise::DenoiserSession;
+use vie_vieneu_turbo::enroll::{enroll_clip, load_assets};
+use vie_vieneu_turbo::speaker::SpeakerSession;
+use vie_vieneu_turbo::{save_voice_pack, synthesize_codes, load_voice_pack, OrtEnv};
+use vie_vieneu_turbo::types::Inventory;
 
 fn repo_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -75,8 +75,8 @@ fn inventory() -> Inventory {
         .unwrap_or_else(|e| panic!("inventory: {e}"))
 }
 
-fn opts() -> vieneu_core::synthesize::Opts {
-    vieneu_core::synthesize::Opts {
+fn opts() -> vie_vieneu_turbo::synthesize::Opts {
+    vie_vieneu_turbo::synthesize::Opts {
         dict_path: std::env::var_os("SEA_G2P_BIN")
             .map(PathBuf::from)
             .unwrap_or_else(|| repo_root().join("third_party/sea-g2p/python/sea_g2p/sea_g2p.bin")),
@@ -137,7 +137,7 @@ fn first_diff(ours: &[[i64; 16]], want: &[[i64; 16]]) -> Option<(usize, usize, [
 }
 
 /// Task 10 `BackboneSession::parse_npy_f32`, published for the fbank fixtures.
-use vieneu_core::backbone::parse_npy_f32;
+use vie_vieneu_turbo::backbone::parse_npy_f32;
 
 /// All five boundary checks for one enroll battery.
 fn run_battery(tag: &str, _g: &MutexGuard<'static, ()>) {
@@ -185,7 +185,7 @@ fn run_battery(tag: &str, _g: &MutexGuard<'static, ()>) {
     assert!(s >= 45.0, "denoised SNR {s:.2} < 45 dB — investigate denoise.rs, not constants");
 
     // (b) our fbank of OUR denoised vs fixture fbank_norm.npy — informational.
-    let fb = vieneu_core::fbank::speaker_fbank(&ours, 44_100).unwrap_or_else(|e| panic!("fbank: {e}"));
+    let fb = vie_vieneu_turbo::fbank::speaker_fbank(&ours, 44_100).unwrap_or_else(|e| panic!("fbank: {e}"));
     let fb_norm: Vec<f32> = fb.iter().flatten().copied().collect();
     match std::fs::read(dir.join("fbank_norm.npy")) {
         Err(e) => panic!("fbank_norm.npy absent after import (import_fixtures.sh guarantees it): {e}"),
@@ -281,11 +281,11 @@ fn run_battery(tag: &str, _g: &MutexGuard<'static, ()>) {
     }
     // Round-tripped pack feeding synthesis is the product path — render the wav
     // for the human listen (fixture synth_out.wav sits beside it in fixtures/.
-    let samples = vieneu_core::synthesize(&text, saved, &opts(), &ort, &inv)
+    let samples = vie_vieneu_turbo::synthesize(&text, saved, &opts(), &ort, &inv)
         .unwrap_or_else(|e| panic!("render: {e}"));
     let listen_path = repo_root().join(format!("target/enroll-gate/voice-{tag}/gate-synth.wav"));
     std::fs::create_dir_all(listen_path.parent().unwrap()).unwrap();
-    vieneu_core::save_wav(&samples, 48_000, &listen_path)
+    vie_vieneu_turbo::save_wav(&samples, 48_000, &listen_path)
         .unwrap_or_else(|e| panic!("save_wav {listen_path:?}: {e}"));
     println!("[{tag}] PENDING HUMAN LISTEN: {} vs fixture synth_out.wav — cascade verdict like phase-1 02/03",
         listen_path.display());

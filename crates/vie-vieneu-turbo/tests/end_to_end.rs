@@ -6,10 +6,10 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard};
 
-use vieneu_core::acoustic::{render, AcousticSession};
-use vieneu_core::codec::{codec_decode, CodecSession};
-use vieneu_core::types::{Inventory, VoicePack};
-use vieneu_core::{load_voice_pack, save_wav, synthesize, synthesize_codes, Opts, OrtEnv};
+use vie_vieneu_turbo::acoustic::{render, AcousticSession};
+use vie_vieneu_turbo::codec::{codec_decode, CodecSession};
+use vie_vieneu_turbo::types::{Inventory, VoicePack};
+use vie_vieneu_turbo::{load_voice_pack, save_wav, synthesize, synthesize_codes, Opts, OrtEnv};
 
 fn repo_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
