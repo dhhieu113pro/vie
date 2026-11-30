@@ -1,0 +1,17 @@
+[package]
+name = "vieneu-ffi"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "vieneu_ffi"
+path = "src/lib.rs"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+vieneu-core = { package = "vie-vieneu-turbo", path = "../vie-vieneu-turbo" }
+vieneu-platform = { path = "../vieneu-platform" }
+libloading = "0.8.9"
+vieneu-kokoro = { package = "vie-kokoro", path = "../vie-kokoro" }
+vieneu-supertonic = { package = "vie-supertonic", path = "../vie-supertonic" }
+serde_json = "1"

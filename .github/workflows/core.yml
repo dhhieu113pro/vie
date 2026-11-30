@@ -1,0 +1,195 @@
+name: Vie core
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      termux_device:
+        description: Run on the connected ARM64 Android device on a self-hosted runner
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  CMAKE_POLICY_VERSION_MINIMUM: "3.5"
+
+jobs:
+  desktop:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64
+            os: windows-2025
+            target: x86_64-pc-windows-msvc
+            wheel: win_amd64
+          - name: Windows ARM64
+            os: windows-11-arm
+            target: aarch64-pc-windows-msvc
+            wheel: win_arm64
+          - name: Linux x86-64
+            os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            wheel: manylinux_2_28_x86_64
+          - name: Linux ARM64
+            os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            wheel: manylinux_2_28_aarch64
+          - name: macOS Apple Silicon
+            os: macos-15
+            target: aarch64-apple-darwin
+            wheel: macosx_14_0_arm64
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libclang-dev libsoxr-dev
+      - if: runner.os == 'macOS'
+        run: |
+          brew install libsoxr
+          echo "LIBCLANG_PATH=$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/lib" >> "$GITHUB_ENV"
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $llvm = Join-Path $env:ProgramFiles 'LLVM\bin'
+          if (!(Test-Path "$llvm\libclang.dll")) { throw "libclang.dll missing in $llvm" }
+          "LIBCLANG_PATH=$llvm" >> $env:GITHUB_ENV
+      - run: python scripts/prepare-desktop.py ${{ matrix.wheel }}
+      - run: cargo test --locked --target ${{ matrix.target }} --workspace --lib
+      - run: cargo build --locked --target ${{ matrix.target }} --release --workspace
+      - run: python scripts/fetch-smoke-models.py models
+      - run: cargo run --locked --target ${{ matrix.target }} --release -p vieneu-ffi --example engine_smoke -- models target/smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: speech-${{ matrix.target }}
+          path: target/smoke/*.wav
+          if-no-files-found: error
+
+  android:
+    name: Android ${{ matrix.arch }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: ARM64
+            target: aarch64-linux-android
+          - arch: x64
+            target: x86_64-linux-android
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libclang-dev
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.2.12479018"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      - run: scripts/build-android.sh ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vie-${{ matrix.target }}
+          path: |
+            target/${{ matrix.target }}/release/*.so
+            target/${{ matrix.target }}/release/examples/engine_smoke
+          if-no-files-found: error
+      - if: matrix.arch == 'x64'
+        run: |
+          sudo chmod a+rw /dev/kvm
+          python3 scripts/fetch-smoke-models.py models
+      - if: matrix.arch == 'x64'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096
+          script: scripts/run-android-smoke.sh target/x86_64-linux-android/release models target/smoke x86_64
+      - if: matrix.arch == 'x64'
+        uses: actions/upload-artifact@v4
+        with:
+          name: speech-x86_64-linux-android
+          path: target/smoke/*.wav
+          if-no-files-found: error
+
+  android_arm64_synthesis:
+    name: Android ARM64 synthesis
+    needs: android
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: vie-aarch64-linux-android
+          path: native
+      - run: chmod +x native/examples/engine_smoke
+      - run: python3 scripts/fetch-smoke-models.py models
+      - run: scripts/run-android-arm64-smoke.sh native models target/smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: speech-aarch64-linux-android
+          path: target/smoke/*.wav
+          if-no-files-found: error
+
+  termux:
+    name: Android ARM64 device synthesis
+    if: github.event_name == 'workflow_dispatch' && inputs.termux_device
+    needs: android
+    runs-on: [self-hosted, linux, vie-android]
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: vie-aarch64-linux-android
+          path: native
+      - run: chmod +x native/examples/engine_smoke
+      - run: python3 scripts/fetch-smoke-models.py models
+      - run: scripts/run-android-smoke.sh native models target/smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: speech-aarch64-linux-android-device
+          path: target/smoke/*.wav
+          if-no-files-found: error
+
+  ios:
+    name: iOS Simulator ARM64
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios-sim
+      - run: VIE_IOS_SMOKE=1 scripts/build-ios-reader.sh aarch64-apple-ios-sim
+      - run: python3 scripts/fetch-smoke-models.py models
+      - run: scripts/run-ios-smoke.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: speech-aarch64-apple-ios-sim
+          path: target/ios-smoke/*.wav
+          if-no-files-found: error

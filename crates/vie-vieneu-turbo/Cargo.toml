@@ -1,0 +1,36 @@
+[package]
+name = "vie-vieneu-turbo"
+version = "0.1.0"
+edition = "2021"
+links = "vieneu-core"
+
+[lib]
+name = "vieneu_core"
+path = "src/lib.rs"
+
+[dependencies]
+vie-runtime = { path = "../vie-runtime" }
+tokenizers = { version = "0.21", default-features = false, features = ["onig"] }
+serde_json = "1"
+rand = "0.8"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+hound = "3"
+soxr = "0.6"
+realfft = "3"
+num-complex = "0.4"
+knf-rs = "0.3"
+vieneu-g2p = { path = "../vieneu-g2p" }
+
+[dev-dependencies]
+libloading = "0.8"
+sha2 = "0.10"
+vieneu-platform = { path = "../vieneu-platform" }
+
+[target.'cfg(not(target_os = "ios"))'.dependencies]
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["load-dynamic", "api-24", "cuda"] }
+
+[target.'cfg(target_os = "ios")'.dependencies]
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "api-24", "cuda"] }
+
+[target.'cfg(target_vendor = "apple")'.dependencies]
+libc = "0.2"

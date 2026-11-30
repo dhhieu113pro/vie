@@ -1,0 +1,10 @@
+/target/
+/third_party
+/models/*
+!/models/sha256.txt
+*.log
+__pycache__/
+
+/crates/vie-vieneu-turbo/tests/fixtures/**/*.wav
+/crates/vie-vieneu-turbo/tests/fixtures/**/*.npy
+/crates/vie-vieneu-turbo/tests/fixtures/**/*.npz

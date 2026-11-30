@@ -1,0 +1,10 @@
+{
+ "clip": "fixtures/battery-05/out.wav",
+ "ort_version": "1.31.1",
+ "src_sample_rate": 48000,
+ "src_samples": 180480,
+ "denoised_sample_rate": 44100,
+ "n_ref_frames": 47,
+ "emb_max_abs": 2.6512534618377686,
+ "n_synth_frames": 29
+}

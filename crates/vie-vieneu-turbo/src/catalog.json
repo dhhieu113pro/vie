@@ -1,0 +1,163 @@
+{
+ "default_voice_slug": "hai_dang",
+ "presets": {
+  "adam": {
+   "description": "Nam · Nam · Giọng đọc tự nhiên",
+   "gender": "male",
+   "name": "Adam"
+  },
+  "adam_bua": {
+   "description": "Nam · Bắc · Phong cách tự nhiên",
+   "featured": 1,
+   "gender": "male",
+   "name": "Adam bựa"
+  },
+  "anh_khoi": {
+   "description": "Nam · Bắc · Phong cách kể chuyện",
+   "featured": 3,
+   "gender": "male",
+   "name": "Thiện Minh"
+  },
+  "doan_trang": {
+   "description": "Nữ · Bắc · Phong cách tự nhiên",
+   "gender": "female",
+   "name": "Đoan Trang"
+  },
+  "duc_tri": {
+   "description": "Nam · Nam · Phong cách đọc truyện",
+   "gender": "male",
+   "name": "Đức Trí"
+  },
+  "hai_dang": {
+   "description": "Nam · Bắc · Phong cách tự nhiên",
+   "featured": 5,
+   "gender": "male",
+   "name": "Hải Đăng"
+  },
+  "kim_thanh": {
+   "description": "Nữ · Nam · Phong cách đọc truyện",
+   "gender": "female",
+   "name": "Kim Thanh"
+  },
+  "mai_anh": {
+   "description": "Nữ · Bắc · Phong cách tin tức",
+   "featured": 4,
+   "gender": "female",
+   "name": "Mai Anh"
+  },
+  "manh_dung": {
+   "description": "Nam · Bắc · Phong cách tự nhiên",
+   "gender": "male",
+   "name": "Quốc Tuấn"
+  },
+  "minh_duc": {
+   "description": "Nam · Bắc · Phong cách tin tức",
+   "gender": "male",
+   "name": "Minh Đức"
+  },
+  "minh_quan": {
+   "description": "Nam · Bắc · Phong cách tự nhiên",
+   "featured": 5,
+   "gender": "male",
+   "name": "Hải Đăng"
+  },
+  "minh_quan_pro": {
+   "description": "Nam · Bắc · Phong cách tự nhiên",
+   "featured": 5,
+   "gender": "male",
+   "name": "Hải Đăng"
+  },
+  "minh_triet": {
+   "description": "Nam · Nam · Phong cách tin tức",
+   "gender": "male",
+   "name": "Minh Triết"
+  },
+  "my_duyen": {
+   "description": "Nữ · Nam · Phong cách đọc truyện",
+   "gender": "female",
+   "name": "Mỹ Duyên"
+  },
+  "ngoc_huyen": {
+   "description": "Nữ · Bắc · Giọng đọc tự nhiên",
+   "featured": 8,
+   "gender": "female",
+   "name": "Ngọc Huyền"
+  },
+  "ngoc_linh": {
+   "description": "Nữ · Bắc · Phong cách kể chuyện",
+   "gender": "female",
+   "name": "Ngọc Linh"
+  },
+  "ngoc_tran": {
+   "description": "Nữ · Trung · Phong cách tự nhiên",
+   "featured": 10,
+   "gender": "female",
+   "name": "Ngọc Trân"
+  },
+  "pham_tuyen": {
+   "description": "Nam · Bắc · Phong cách tự nhiên",
+   "gender": "male",
+   "name": "Phạm Tuyên"
+  },
+  "quang_son": {
+   "description": "Nam · Trung · Phong cách tự nhiên",
+   "featured": 9,
+   "gender": "male",
+   "name": "Quang Sơn"
+  },
+  "quoc_tuan": {
+   "description": "Nam · Bắc · Phong cách tự nhiên",
+   "gender": "male",
+   "name": "Quốc Tuấn"
+  },
+  "quynh_anh": {
+   "description": "Nữ · Bắc · Phong cách đọc truyện",
+   "gender": "female",
+   "name": "Quỳnh Anh"
+  },
+  "thai_son": {
+   "description": "Nam · Nam · Phong cách kể chuyện",
+   "gender": "male",
+   "name": "Thái Sơn"
+  },
+  "thanh_binh": {
+   "description": "Nam · Bắc · Phong cách kể chuyện",
+   "gender": "male",
+   "name": "Thanh Bình"
+  },
+  "thien_minh": {
+   "description": "Nam · Bắc · Phong cách kể chuyện",
+   "featured": 3,
+   "gender": "male",
+   "name": "Thiện Minh"
+  },
+  "thien_tam_duc": {
+   "description": "Nam · Bắc · Phong cách kể chuyện",
+   "featured": 7,
+   "gender": "male",
+   "name": "Thiền Tâm Đức"
+  },
+  "thuc_doan": {
+   "description": "Nữ · Nam · Phong cách kể chuyện",
+   "gender": "female",
+   "name": "Thục Đoan"
+  },
+  "thuy_dung": {
+   "description": "Nữ · Nam · Phong cách tin tức",
+   "featured": 6,
+   "gender": "female",
+   "name": "Thùy Dung"
+  },
+  "truc_ly": {
+   "description": "Nữ · Bắc · Phong cách tự nhiên",
+   "featured": 2,
+   "gender": "female",
+   "name": "Trúc Ly"
+  },
+  "xuan_vinh": {
+   "description": "Nam · Bắc · Phong cách tự nhiên",
+   "gender": "male",
+   "name": "Xuân Vĩnh"
+  }
+ }
+}

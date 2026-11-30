@@ -1,0 +1,10 @@
+[package]
+name = "vieneu-g2p"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+libloading = "0.8"
+
+[dev-dependencies]
+vieneu-platform = { path = "../vieneu-platform" }

@@ -1,0 +1,20 @@
+[package]
+name = "vie-supertonic"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "vieneu_supertonic"
+path = "src/lib.rs"
+
+[dependencies]
+vie-runtime = { path = "../vie-runtime" }
+serde_json = "1"
+regex = "1.13.1"
+unicode-normalization = "0.1"
+
+[target.'cfg(not(target_os = "ios"))'.dependencies]
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["load-dynamic", "api-24", "cuda"] }
+
+[target.'cfg(target_os = "ios")'.dependencies]
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "api-24", "cuda"] }
