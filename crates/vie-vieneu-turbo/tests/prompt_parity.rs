@@ -8,7 +8,7 @@
 
 use std::path::{Path, PathBuf};
 
-use vieneu_core::{
+use vie_vieneu_turbo::{
     build_prompt, load_voice_pack,
     tokenize::phonemize_with_emotions,
     Inventory,

@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use vieneu_kokoro::KokoroEngine;
+use vie_kokoro::KokoroEngine;
 
 #[test]
 fn synthesizes_english_with_real_model() {

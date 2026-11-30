@@ -3,7 +3,7 @@
 //! Secondary stress (`ˌ`) and the `e → ɛ` allophone are not reproduced, so
 //! those two marks are stripped from the reference transcriptions below.
 
-use vieneu_kokoro::text::phonemize;
+use vie_kokoro::text::phonemize;
 
 fn check(cases: &[(&str, &str)]) {
     for (word, ipa) in cases {
@@ -157,7 +157,7 @@ fn spanish_allophones_and_final_consonants() {
 
 #[test]
 fn spanish_g2p_emits_only_vocab_phonemes() {
-    let vocab = vieneu_kokoro::assets::load_vocab();
+    let vocab = vie_kokoro::assets::load_vocab();
     let text = "Buenos días, señor. ¿Cómo está usted? Gracias por todo.";
     let ipa = phonemize(text, "es").unwrap();
     assert!(ipa.chars().any(|c| !c.is_whitespace()));

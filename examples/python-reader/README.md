@@ -14,12 +14,12 @@ After staging the [pinned smoke models and runtime](../../docs/integrating.md#st
 run these commands from the Vie repo root on Linux or Termux.
 
 ```sh
-cargo build --locked --release -p vieneu-ffi
+cargo build --locked --release -p vieffi
 for engine in vieneu-turbo vieneu-nano kokoro supertonic-3; do
   python3 examples/python-reader/synthesize.py \
-    target/release/libvieneu_ffi.so models "$engine" "$engine.wav"
+    target/release/libvieffi.so models "$engine" "$engine.wav"
 done
 ```
 
-Use `libvieneu_ffi.dylib` on macOS or `vieneu_ffi.dll` on Windows. Use
+Use `libvieffi.dylib` on macOS or `vieffi.dll` on Windows. Use
 `--text` and `--voice` to override the example values.

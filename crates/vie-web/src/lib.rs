@@ -2,7 +2,7 @@
 #![cfg(target_arch = "wasm32")]
 
 use js_sys::{Array, BigInt64Array};
-use vieneu_kokoro::{assets, text};
+use vie_kokoro::{assets, text};
 use wasm_bindgen::prelude::*;
 
 #[wasm_bindgen]

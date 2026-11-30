@@ -3,7 +3,7 @@ use std::fs;
 use std::path::PathBuf;
 use std::ptr;
 
-use vieneu_ffi::{vieneu_free, vieneu_reader_close, vieneu_reader_open, vieneu_reader_synthesize};
+use vieffi::{vieneu_free, vieneu_reader_close, vieneu_reader_open, vieneu_reader_synthesize};
 
 fn native_error(error: *mut std::ffi::c_char) -> String {
     if error.is_null() {

@@ -78,25 +78,25 @@ pub fn sea_g2p_dylib_path(repo_root: &Path) -> PathBuf {
 
 #[cfg(target_os = "android")]
 pub fn ffi_dylib_name() -> &'static str {
-    "libvieneu_ffi.so"
+    "libvieffi.so"
 }
 
 #[cfg(windows)]
 pub fn ffi_dylib_name() -> &'static str {
-    "vieneu_ffi.dll"
+    "vieffi.dll"
 }
 
 #[cfg(target_os = "macos")]
 pub fn ffi_dylib_name() -> &'static str {
-    "libvieneu_ffi.dylib"
+    "libvieffi.dylib"
 }
 
 #[cfg(not(any(target_os = "android", target_os = "macos", windows)))]
 pub fn ffi_dylib_name() -> &'static str {
-    "libvieneu_ffi.so"
+    "libvieffi.so"
 }
 
-/// `<target-dir>/<profile>/libvieneu_ffi.so` or `vieneu_ffi.dll`.
+/// `<target-dir>/<profile>/libvieffi.so` or `vieffi.dll`.
 pub fn ffi_dylib_path(profile: &str) -> PathBuf {
     repo_root()
         .join("target")

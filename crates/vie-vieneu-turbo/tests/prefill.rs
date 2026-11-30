@@ -6,8 +6,8 @@
 use std::path::{Path, PathBuf};
 
 use sha2::{Digest, Sha256};
-use vieneu_core::types::Inventory;
-use vieneu_core::{
+use vie_vieneu_turbo::types::Inventory;
+use vie_vieneu_turbo::{
     backbone::{BackboneSession, MemInfo},
     build_prompt, load_voice_pack, OrtEnv,
 };
@@ -124,7 +124,7 @@ fn battery01_prefill_matches_fixture_shapes_and_checksum() {
             prefill_path.display()
         ),
         Ok(bytes) => {
-            let want = vieneu_core::backbone::parse_npy_f32(&bytes).expect("prefill_hidden.npy");
+            let want = vie_vieneu_turbo::backbone::parse_npy_f32(&bytes).expect("prefill_hidden.npy");
             assert_eq!(want.len(), state.hidden.len(), "fixture hidden length");
             let diff = state
                 .hidden

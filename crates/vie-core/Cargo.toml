@@ -1,6 +1,6 @@
 [package]
 name = "vie-core"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license.workspace = true
 license-file.workspace = true
@@ -9,12 +9,12 @@ repository = "https://github.com/dhhieu113pro/vie"
 
 [features]
 default = []
-vieneu = ["dep:vieneu-core"]
-kokoro = ["dep:vieneu-kokoro"]
-supertonic = ["dep:vieneu-supertonic"]
+vieneu = ["dep:vie-vieneu-turbo"]
+kokoro = ["dep:vie-kokoro"]
+supertonic = ["dep:vie-supertonic"]
 
 [dependencies]
-vie-runtime = { path = "../vie-runtime", version = "0.1.0" }
-vieneu-core = { package = "vie-vieneu-turbo", path = "../vie-vieneu-turbo", version = "0.1.0", optional = true }
-vieneu-kokoro = { package = "vie-kokoro", path = "../vie-kokoro", version = "0.1.0", optional = true }
-vieneu-supertonic = { package = "vie-supertonic", path = "../vie-supertonic", version = "0.1.0", optional = true }
+vie-runtime = { path = "../vie-runtime", version = "0.2.0" }
+vie-vieneu-turbo = { path = "../vie-vieneu-turbo", version = "0.2.0", optional = true }
+vie-kokoro = { path = "../vie-kokoro", version = "0.2.0", optional = true }
+vie-supertonic = { path = "../vie-supertonic", version = "0.2.0", optional = true }

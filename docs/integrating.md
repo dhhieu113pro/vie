@@ -6,10 +6,10 @@ Kotlin, or another language with native bindings.
 
 | Engine | Cargo package | Rust import | Reader model ID | Voice in the smoke models | Rate |
 | --- | --- | --- | --- | --- | --- |
-| VieNeu Turbo | `vie-vieneu-turbo` | `vieneu_core` | `vieneu-turbo` | `ngoc_huyen` | 48 kHz |
-| VieNeu Nano | `vie-vieneu-turbo` | `vieneu_core` | `vieneu-nano` | `ngoc_huyen` | 24 kHz |
-| Kokoro | `vie-kokoro` | `vieneu_kokoro` | `kokoro` | `af_heart` | 24 kHz |
-| Supertonic 3 | `vie-supertonic` | `vieneu_supertonic` | `supertonic-3` | `F1` | 44.1 kHz |
+| VieNeu Turbo | `vie-vieneu-turbo` | `vie_vieneu_turbo` | `vieneu-turbo` | `ngoc_huyen` | 48 kHz |
+| VieNeu Nano | `vie-vieneu-turbo` | `vie_vieneu_turbo` | `vieneu-nano` | `ngoc_huyen` | 24 kHz |
+| Kokoro | `vie-kokoro` | `vie_kokoro` | `kokoro` | `af_heart` | 24 kHz |
+| Supertonic 3 | `vie-supertonic` | `vie_supertonic` | `supertonic-3` | `F1` | 44.1 kHz |
 
 The Rust engines return mono `f32` PCM and the reader writes mono 16-bit PCM
 WAVs. Reuse a loaded engine or reader for subsequent utterances. A reader
@@ -33,9 +33,9 @@ python3 scripts/fetch-hosted-pack.py kokoro "$models"
 
 GITHUB_ENV="$demo/native.env" python3 scripts/prepare-desktop.py manylinux_2_28_x86_64
 while IFS= read -r entry; do export "$entry"; done < "$demo/native.env"
-cargo build --locked --release -p vieneu-ffi
+cargo build --locked --release -p vieffi
 
-reader="$PWD/target/release/libvieneu_ffi.so"
+reader="$PWD/target/release/libvieffi.so"
 python3 examples/python-reader/synthesize.py "$reader" "$models" kokoro --list-voices
 python3 examples/python-reader/synthesize.py "$reader" "$models" kokoro "$demo/python.wav" \
   --voice af_heart --text "Hello from Vie."
@@ -80,7 +80,7 @@ python3 scripts/fetch-hosted-pack.py kokoro "$models"
 export LD_LIBRARY_PATH="$demo/native:${LD_LIBRARY_PATH:-$PREFIX/lib}"
 export ORT_DYLIB_PATH="$demo/native/libonnxruntime.so"
 export SEA_G2P_LIB="$demo/native/libsea_g2p_rs.so"
-reader="$demo/native/libvieneu_ffi.so"
+reader="$demo/native/libvieffi.so"
 python3 examples/python-reader/synthesize.py "$reader" "$models" kokoro --list-voices
 python3 examples/python-reader/synthesize.py "$reader" "$models" kokoro "$demo/python.wav" --voice af_heart
 ```
@@ -126,7 +126,7 @@ engines' load methods.
 
 On desktop and Android, set `ORT_DYLIB_PATH` to the absolute path of the
 ONNX Runtime library for the target OS and architecture. Use 1.31.1,
-or 1.23.2 when building the current source for Intel macOS. VieNeu also
+or 1.23.2 on Intel macOS. VieNeu also
 uses `SEA_G2P_LIB` and `SEA_G2P_BIN` for the sea-g2p library and its model
 file. Set these before initializing Vie.
 
@@ -157,29 +157,37 @@ For Android, run [the NDK build script](../scripts/build-android.sh) on Linux x6
 or download the matching native artifact from [GitHub Actions](https://github.com/dhhieu113pro/vie/actions).
 Bundle the shared libraries for the target ABI and stage models in a directory
 your app can read. On iOS, [the iOS build script](../scripts/build-ios-reader.sh)
-produces a static reader archive. Link that archive with the ONNX Runtime
+produces the static reader archive `libvieffi.a`. Link it with the ONNX Runtime
 framework for the device or simulator.
 
 ## Use a Rust engine directly
 
-Install [`vie-core` from crates.io](https://crates.io/crates/vie-core/0.1.0) and select the engines you need.
+Install [`vie-core` from crates.io](https://crates.io/crates/vie-core/0.2.0) and select the engines you need.
 
 ```sh
-cargo add vie-core@0.1.0 --features kokoro
+cargo add vie-core@0.2.0 --features kokoro
 ```
 
 Cargo adds this dependency to your project.
 
 ```toml
 [dependencies]
-vie-core = { version = "0.1.0", features = ["kokoro"] }
+vie-core = { version = "0.2.0", features = ["kokoro"] }
 ```
 
 Enable `vieneu`, `kokoro`, or `supertonic`. The modules have the same names
 as their features. You can also depend directly on the packages in the table.
+Cargo turns each hyphen in a package name into an underscore in Rust imports.
 
-For Intel macOS, point your app's dependency at `crates/vie-core` in a Vie
-checkout. The current source selects the Intel runtime API for this target.
+For example, add Kokoro directly and import it under the same name.
+
+```sh
+cargo add vie-kokoro@0.2.0
+```
+
+```rust
+use vie_kokoro::{KokoroEngine, OrtEnv};
+```
 
 For an application that enables `vieneu`, install the native build
 dependencies in the README. On Windows, add the workspace's
@@ -246,9 +254,9 @@ only use one voice.
 
 ## Use the reader ABI from another language
 
-Build the reader with `cargo build --locked --release -p vieneu-ffi`. The
-dynamic library is `libvieneu_ffi.so` on Linux and Android,
-`libvieneu_ffi.dylib` on macOS, or `vieneu_ffi.dll` on Windows. On Termux,
+Build the reader with `cargo build --locked --release -p vieffi`. The
+dynamic library is `libvieffi.so` on Linux and Android,
+`libvieffi.dylib` on macOS, or `vieffi.dll` on Windows. On Termux,
 the ABI can load the Android libraries with the same environment variables.
 If the Android build supplies `libc++_shared.so`, add its directory to
 `LD_LIBRARY_PATH` before running a Termux program that loads the reader.
@@ -261,7 +269,7 @@ If the Android build supplies `libc++_shared.so`, add its directory to
    message and release it with `vieneu_free`. Close the reader with
    `vieneu_reader_close` after all calls and callbacks have completed.
 
-See [the exported signatures](../crates/vieneu-ffi/src/reader.rs) for exact
+See [the exported signatures](../crates/vieffi/src/reader.rs) for exact
 types and for Turbo streaming, cancellation, voice listing, and enrollment.
 Synthesis is synchronous, so call it from a worker when integrating with a UI.
 
@@ -270,7 +278,7 @@ the complete `ctypes` declarations and ownership rules.
 
 ```sh
 python3 examples/python-reader/synthesize.py \
-  target/release/libvieneu_ffi.so models supertonic-3 supertonic.wav
+  target/release/libvieffi.so models supertonic-3 supertonic.wav
 ```
 
 Replace `supertonic-3` with any model ID in the table. Use the native library

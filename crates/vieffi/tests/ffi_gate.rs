@@ -69,7 +69,7 @@ fn ffi_gate_cli_parity() {
 
     // Build/reuse all three released artifacts (cdylib, host, CLI).
     let out = Command::new("cargo")
-        .args(["build", "--release", "-p", "vieneu-ffi", "-p", "vieneu-cli"])
+        .args(["build", "--release", "-p", "vieffi", "-p", "vieneu-cli"])
         .current_dir(&root)
         .output()
         .expect("cargo build");
@@ -83,7 +83,7 @@ fn ffi_gate_cli_parity() {
     let cli = root.join("target/release").join(vieneu_platform::host_bin_name("vieneu"));
 
     // Fresh app_root (enroll writes into its voices/), assembled as host_smoke.
-    let dir = std::env::temp_dir().join(format!("vieneu-ffi-gate-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("vieffi-gate-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let app = dir.join("app_root");
     std::fs::create_dir_all(app.join("lib")).unwrap();

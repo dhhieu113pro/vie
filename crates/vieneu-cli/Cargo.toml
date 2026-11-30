@@ -10,7 +10,7 @@ name = "vieneu"
 path = "src/main.rs"
 
 [dependencies]
-vieneu-core = { package = "vie-vieneu-turbo", path = "../vie-vieneu-turbo" }
+vie-vieneu-turbo = { path = "../vie-vieneu-turbo" }
 
 [dev-dependencies]
 vieneu-platform = { path = "../vieneu-platform" }

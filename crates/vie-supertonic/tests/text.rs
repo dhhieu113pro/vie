@@ -1,4 +1,4 @@
-use vieneu_supertonic::text::{chunk_text, convert_tags, detect_language, preprocess, LANGUAGES};
+use vie_supertonic::text::{chunk_text, convert_tags, detect_language, preprocess, LANGUAGES};
 
 #[test]
 fn converts_app_emotion_tags_to_supertonic_tags() {

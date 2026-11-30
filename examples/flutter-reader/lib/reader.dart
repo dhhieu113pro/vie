@@ -36,7 +36,7 @@ Future<double> generateKokoro(String models, String text, String output) =>
 
 double _synthesizeKokoro(String models, String text, String output) {
   final lib = Platform.isAndroid
-      ? DynamicLibrary.open('libvieneu_ffi.so')
+      ? DynamicLibrary.open('libvieffi.so')
       : DynamicLibrary.process();
   final open = lib.lookupFunction<_Open, _Open>('vieneu_reader_open');
   final synthesize = lib.lookupFunction<_SynthesizeNative, _Synthesize>(

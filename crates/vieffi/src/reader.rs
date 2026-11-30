@@ -5,12 +5,12 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 
 use serde_json::{json, Value};
-use vieneu_core::audio::wav_bytes;
-use vieneu_core::catalog::{self, default_voice_slug, VOICE_METADATA};
-use vieneu_core::engine::{Engine, EngineKind, NanoEngine};
-use vieneu_core::OrtEnv;
-use vieneu_kokoro::{assets::VOICES as KOKORO_VOICES, KokoroEngine};
-use vieneu_supertonic::{assets::VOICES as SUPERTONIC_VOICES, engine::SupertonicEngine};
+use vie_vieneu_turbo::audio::wav_bytes;
+use vie_vieneu_turbo::catalog::{self, default_voice_slug, VOICE_METADATA};
+use vie_vieneu_turbo::engine::{Engine, EngineKind, NanoEngine};
+use vie_vieneu_turbo::OrtEnv;
+use vie_kokoro::{assets::VOICES as KOKORO_VOICES, KokoroEngine};
+use vie_supertonic::{assets::VOICES as SUPERTONIC_VOICES, engine::SupertonicEngine};
 
 use super::{clear_err, isolated, set_err, take_utf8};
 
@@ -399,7 +399,7 @@ pub unsafe extern "C" fn vieneu_reader_enroll(
             if !(44..=32 * 1024 * 1024).contains(&size) {
                 return Err("choose a WAV at most 32 MB".into());
             }
-            let (samples, rate) = vieneu_core::read_wav_mono(audio)?;
+            let (samples, rate) = vie_vieneu_turbo::read_wav_mono(audio)?;
             if samples.is_empty() || samples.len() as f64 / f64::from(rate) > 120.0 {
                 return Err("choose a WAV with audio of at most 120 seconds".into());
             }
@@ -413,18 +413,18 @@ pub unsafe extern "C" fn vieneu_reader_enroll(
                 match kind {
                     EngineKind::Turbo => {
                         let ort = OrtEnv::from_env()?;
-                        let inventory = vieneu_core::Inventory::from_models_dir(
+                        let inventory = vie_vieneu_turbo::Inventory::from_models_dir(
                             &handle.root.join("vieneu_turbo"),
                         )?;
-                        let mut assets = vieneu_core::enroll::load_assets(&inventory, &ort)?;
-                        let voice = vieneu_core::enroll::enroll_clip(
+                        let mut assets = vie_vieneu_turbo::enroll::load_assets(&inventory, &ort)?;
+                        let voice = vie_vieneu_turbo::enroll::enroll_clip(
                             &inventory,
                             &mut assets,
                             &samples,
                             rate,
                             false,
                         )?;
-                        vieneu_core::save_voice_pack(&pack, &voice)?;
+                        vie_vieneu_turbo::save_voice_pack(&pack, &voice)?;
                     }
                     EngineKind::Nano => {
                         let LoadedEngine::Nano(engine) = reader.engine(kind, &handle.root)? else {

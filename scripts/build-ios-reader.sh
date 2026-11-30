@@ -51,11 +51,11 @@ export SEA_G2P_IOS_LIB_DIR="$staging/sea-target/$target/release"
 test -s "$SEA_G2P_IOS_LIB_DIR/libsea_g2p_rs.a"
 
 CARGO_PROFILE_RELEASE_LTO=false cargo rustc --locked --release --target "$target" \
-  -p vieneu-ffi --lib --crate-type staticlib
-archive="${CARGO_TARGET_DIR:-"$root/target"}/$target/release/libvieneu_ffi.a"
+  -p vieffi --lib --crate-type staticlib
+archive="${CARGO_TARGET_DIR:-"$root/target"}/$target/release/libvieffi.a"
 test -s "$archive"
-cp "$archive" "$frameworks/libvieneu_ffi.a"
+cp "$archive" "$frameworks/libvieffi.a"
 if [[ "${VIE_IOS_SMOKE:-0}" == 1 ]]; then
   CARGO_PROFILE_RELEASE_LTO=false cargo build --locked --release --target "$target" \
-    -p vieneu-ffi --example engine_smoke
+    -p vieffi --example engine_smoke
 fi

@@ -11,7 +11,7 @@ case "$platform" in
     if [[ "$platform" == android-arm64 ]]; then abi=arm64-v8a; else abi=x86_64; fi
     destination="$app/android/app/src/main/jniLibs/$abi"
     mkdir -p "$destination"
-    for library in libvieneu_ffi.so libonnxruntime.so libsea_g2p_rs.so libc++_shared.so; do
+    for library in libvieffi.so libonnxruntime.so libsea_g2p_rs.so libc++_shared.so; do
       install -m 644 "$native/$library" "$destination/$library"
     done
     ;;
@@ -19,7 +19,7 @@ case "$platform" in
     if [[ "$platform" == ios-device ]]; then sdk=iphoneos; else sdk=iphonesimulator; fi
     destination="$app/ios/Native"
     mkdir -p "$destination/$sdk"
-    install -m 644 "$native/libvieneu_ffi.a" "$destination/$sdk/libvieneu_ffi.a"
+    install -m 644 "$native/libvieffi.a" "$destination/$sdk/libvieffi.a"
     ditto "$native/onnxruntime.xcframework" "$destination/onnxruntime.xcframework"
     ;;
   *) echo "Unknown platform $platform" >&2; exit 2 ;;

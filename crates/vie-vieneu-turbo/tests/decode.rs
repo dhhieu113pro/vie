@@ -10,8 +10,8 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard};
 
-use vieneu_core::types::Inventory;
-use vieneu_core::{
+use vie_vieneu_turbo::types::Inventory;
+use vie_vieneu_turbo::{
     build_prompt, decode_greedy, load_voice_pack, BackboneSession, LoopState, OrtEnv,
 };
 

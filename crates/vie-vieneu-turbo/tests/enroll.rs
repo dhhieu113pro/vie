@@ -7,8 +7,8 @@
 
 use std::path::{Path, PathBuf};
 
-use vieneu_core::enroll::{enroll_clip, load_assets};
-use vieneu_core::{load_voice_pack, save_voice_pack, OrtEnv};
+use vie_vieneu_turbo::enroll::{enroll_clip, load_assets};
+use vie_vieneu_turbo::{load_voice_pack, save_voice_pack, OrtEnv};
 
 fn repo_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -24,10 +24,10 @@ fn ensure_ort_dylib_path() {
     }
 }
 
-fn assets() -> (vieneu_core::Inventory, vieneu_core::enroll::EnrollAssets) {
+fn assets() -> (vie_vieneu_turbo::Inventory, vie_vieneu_turbo::enroll::EnrollAssets) {
     ensure_ort_dylib_path();
     let ort = OrtEnv::from_env().unwrap();
-    let inv = vieneu_core::Inventory::from_models_dir(&repo_root().join("models/vieneu_turbo"))
+    let inv = vie_vieneu_turbo::Inventory::from_models_dir(&repo_root().join("models/vieneu_turbo"))
         .unwrap();
     let a = load_assets(&inv, &ort).unwrap();
     (inv, a)
@@ -63,7 +63,7 @@ fn enroll_all_zero_refuses() {
 fn save_load_roundtrip_is_identity() {
     // synthetic VoicePack — identity through the text format, offline
     let dir = repo_root().join("target/enroll-rt/voices/synth-1");
-    let pack = vieneu_core::VoicePack {
+    let pack = vie_vieneu_turbo::VoicePack {
         codes: vec![
             [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
             [455, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
@@ -121,7 +121,7 @@ fn enroll_trims_head_before_denoise() {
         .map(|i| 0.4 * (2.0 * std::f32::consts::PI * 220.0 * i as f32 / sr as f32).sin())
         .collect();
     let full: Vec<f32> = noise.iter().chain(sine.iter()).copied().collect();
-    let head = vieneu_core::audio::trim_to_seconds(&full, sr, 8.0).to_vec();
+    let head = vie_vieneu_turbo::audio::trim_to_seconds(&full, sr, 8.0).to_vec();
 
     let packed = enroll_clip(&inv, &mut assets, &full, sr, true).expect("enroll full clip");
     let packed_head = enroll_clip(&inv, &mut assets, &head, sr, true).expect("enroll head clip");

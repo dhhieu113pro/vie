@@ -5,8 +5,8 @@
 
 use std::path::Path;
 
-use vieneu_core::audio::{read_wav_mono, resample};
-use vieneu_core::denoise::DenoiserSession;
+use vie_vieneu_turbo::audio::{read_wav_mono, resample};
+use vie_vieneu_turbo::denoise::DenoiserSession;
 
 fn repo_root() -> std::path::PathBuf {
     std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -28,8 +28,8 @@ fn istft_inverts_stft_interior() {
     let x: Vec<f32> = (0..n)
         .map(|i| 0.4 * (2.0 * std::f32::consts::PI * 220.0 * i as f32 / 44_100.0).sin())
         .collect();
-    let spec = vieneu_core::denoise::stft(&x);
-    let back = vieneu_core::denoise::istft(&spec, n);
+    let spec = vie_vieneu_turbo::denoise::stft(&x);
+    let back = vie_vieneu_turbo::denoise::istft(&spec, n);
     // interior only: the reflect-pad / WOLA edges are approximations (numpy
     // `reflect` repeats the pattern, so the very first samples still match in
     // float math; a 1/8-s guard covers both ends)
@@ -45,7 +45,7 @@ fn stft_shape_id() {
     // onnx_denoiser.py:37-43: rows = 1 + (len+2*840-1680)/420, columns = rows-1
     let n = 44_100;
     let x: Vec<f32> = vec![0.1; n];
-    let spec = vieneu_core::denoise::stft(&x);
+    let spec = vie_vieneu_turbo::denoise::stft(&x);
     let pad = 1680 / 2;
     let rows = 1 + (n + 2 * pad - 1680) / 420;
     let cols = rows - 1;
@@ -58,7 +58,7 @@ fn stft_shape_id() {
 #[test]
 fn denoise_battery01() {
     ensure_ort_dylib_path();
-    let ort = vieneu_core::OrtEnv::from_env().expect("ort env");
+    let ort = vie_vieneu_turbo::OrtEnv::from_env().expect("ort env");
     let path = repo_root().join("models/vieneu_turbo/denoiser.onnx");
     if !Path::new(&path).exists() {
         panic!("denoiser.onnx missing — run tools/download_assets.sh first");

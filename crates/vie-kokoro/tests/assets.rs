@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::PathBuf;
 
-use vieneu_kokoro::assets::{
+use vie_kokoro::assets::{
     load_vocab, load_voices, voice_style, MAX_PHONEME_LENGTH, SAMPLE_RATE, STYLE_DIM,
 };
 

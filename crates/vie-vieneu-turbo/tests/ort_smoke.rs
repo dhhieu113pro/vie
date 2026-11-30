@@ -74,7 +74,7 @@ fn ort_env_initializes_at_pinned_version() {
         "runtime version {version} != pinned V {ORT_V_MAJOR}.{ORT_V_MINOR}.x"
     );
 
-    let env = vieneu_core::OrtEnv::from_env().expect("OrtEnv::from_env");
+    let env = vie_vieneu_turbo::OrtEnv::from_env().expect("OrtEnv::from_env");
     assert_eq!(env.dylib_path(), dylib);
 }
 
@@ -83,8 +83,8 @@ fn second_session_init_in_same_process_succeeds() {
     ensure_ort_dylib_path();
     // ORT permits exactly one Environment per process, so allocator safety is
     // re-checked by creating a second session builder under the shared env.
-    let first = vieneu_core::OrtEnv::from_env().expect("first OrtEnv::from_env");
-    let second = vieneu_core::OrtEnv::from_env().expect("second OrtEnv::from_env");
+    let first = vie_vieneu_turbo::OrtEnv::from_env().expect("first OrtEnv::from_env");
+    let second = vie_vieneu_turbo::OrtEnv::from_env().expect("second OrtEnv::from_env");
     assert_eq!(first.dylib_path(), second.dylib_path());
     let _b1 = ort::session::builder::SessionBuilder::new(first.environment()).expect("first session builder");
     let _b2 = ort::session::builder::SessionBuilder::new(second.environment()).expect("second session builder");
@@ -114,7 +114,7 @@ fn graph_load_mem_available_fit() {
 
     ensure_ort_dylib_path();
     let before = mem_available_kb();
-    let ort_env = vieneu_core::OrtEnv::from_env().expect("OrtEnv::from_env");
+    let ort_env = vie_vieneu_turbo::OrtEnv::from_env().expect("OrtEnv::from_env");
     let session = ort::session::builder::SessionBuilder::new(ort_env.environment())
         .and_then(|mut b| b.commit_from_file(&graph))
         .expect("load graph");
