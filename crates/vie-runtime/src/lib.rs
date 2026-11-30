@@ -75,8 +75,16 @@ impl OrtEnv {
         let mut builder = ort::session::builder::SessionBuilder::new(self.environment())?;
         if USE_GPU.load(Ordering::Relaxed) {
             builder = builder.with_execution_providers([ort::ep::CUDA::default().build()])?;
-        } else if let Some(threads) = self.cpu_threads {
-            builder = builder.with_intra_threads(threads)?;
+        } else {
+            // CoreML rejects the empty attention cache used by Turbo's first inference.
+            #[cfg(target_os = "macos")]
+            {
+                builder = builder
+                    .with_auto_device(ort::session::builder::AutoDevicePolicy::PreferCPU)?;
+            }
+            if let Some(threads) = self.cpu_threads {
+                builder = builder.with_intra_threads(threads)?;
+            }
         }
         Ok(builder)
     }
