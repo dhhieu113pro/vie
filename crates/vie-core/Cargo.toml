@@ -1,0 +1,18 @@
+[package]
+name = "vie-core"
+version = "0.1.0"
+edition = "2021"
+description = "Selectable VieNeu, Kokoro, and Supertonic speech synthesis engines"
+repository = "https://github.com/dhhieu113pro/vie"
+
+[features]
+default = []
+vieneu = ["dep:vieneu-core"]
+kokoro = ["dep:vieneu-kokoro"]
+supertonic = ["dep:vieneu-supertonic"]
+
+[dependencies]
+vie-runtime = { path = "../vie-runtime", version = "0.1.0" }
+vieneu-core = { package = "vie-vieneu-turbo", path = "../vie-vieneu-turbo", version = "0.1.0", optional = true }
+vieneu-kokoro = { package = "vie-kokoro", path = "../vie-kokoro", version = "0.1.0", optional = true }
+vieneu-supertonic = { package = "vie-supertonic", path = "../vie-supertonic", version = "0.1.0", optional = true }

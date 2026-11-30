@@ -1,0 +1,9 @@
+[package]
+name = "vie-example-kokoro"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+hound = "3"
+vie-core = { path = "../../crates/vie-core", features = ["kokoro"] }
