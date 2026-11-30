@@ -11,7 +11,7 @@ staging=$(mktemp -d)
 trap 'rm -rf -- "$staging"' EXIT
 root="$staging/root"
 mkdir -p "$root"/{system/bin,proc,dev,native,models,wav}
-touch "$root/dev/null" "$root/dev/urandom"
+touch "$root"/dev/{null,random,urandom}
 
 # Use the Android 7 system libraries for the NDK build's minimum API level.
 image=arm64-v8a-24_r07.zip
@@ -27,8 +27,9 @@ test -s "$root/system/lib64/libc.so"
 sudo unshare --mount --propagation private bash -euc '
   root=$1
   mount -t proc -o ro,nosuid,nodev,noexec proc "$root/proc"
-  mount --bind /dev/null "$root/dev/null"
-  mount --bind /dev/urandom "$root/dev/urandom"
+  for device in null random urandom; do
+    mount --bind "/dev/$device" "$root/dev/$device"
+  done
   mount --bind "$2" "$root/native"
   mount --bind "$3" "$root/models"
   mount --bind "$4" "$root/wav"
