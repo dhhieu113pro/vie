@@ -1,0 +1,14 @@
+[package]
+name = "vieneu-cli"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "vieneu"
+path = "src/main.rs"
+
+[dependencies]
+vieneu-core = { package = "vie-vieneu-turbo", path = "../vie-vieneu-turbo" }
+
+[dev-dependencies]
+vieneu-platform = { path = "../vieneu-platform" }

@@ -1,0 +1,12 @@
+{
+ "codec_graph": "moss_audio_tokenizer_decode_full.onnx",
+ "voice_pack": "models/voices/minh_quan_pro",
+ "voice_pack_sha256": {
+  "speaker.emb.txt": "f7bdb7235f5e3c14f9a45e60da8700df9b05eb6f880adf1cc143458c3c12b281",
+  "ref_codes.txt": "3e4e64aaaf657e68e906e16fdb7955e596f5b4ff94ef77dbd2313469312e5b2d"
+ },
+ "prefill_hidden_sha256": "77a5cd27ee57beb7a982eee811a91d0a0fbc7f76a1ea065f48febff3735d9121",
+ "ort_version": "1.31.1",
+ "n_frames": 26,
+ "greedy": true
+}
