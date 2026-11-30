@@ -1,7 +1,7 @@
 # Vie
 
 Vie is the Rust speech synthesis runtime used by the Vie reader, its Dart
-bindings, and the HTTP service in [vieneu-rs](https://github.com/dhhieu113pro/vieneu-rs).
+bindings, and the HTTP service in vie app.
 It runs VieNeu Turbo and Nano for Vietnamese, Kokoro for English, and
 Supertonic 3 for multilingual speech. The existing Rust library names and C ABI
 symbols remain stable for those callers.
