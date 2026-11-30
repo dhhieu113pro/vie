@@ -1,10 +1,17 @@
 # Python reader CLI
 
-This example uses Python's standard-library `ctypes` module. Prepare the
-native libraries and model files using the [integration guide](../../docs/integrating.md).
+This example uses Python's standard-library `ctypes` module. The
+[clean-checkout quickstart](../../docs/integrating.md#quickstart-from-a-clean-checkout)
+shows how to download an engine and voices, build the library, and verify
+the first WAV. The [hosted pack commands](../../docs/integrating.md#use-another-hosted-voice-pack)
+show how to run Turbo and Supertonic 3 as well.
 
-From the Vie repo root on Linux or Termux, build the shared library and
-generate four WAVs.
+Pass `--list-voices` instead of an output path to print installed voice IDs.
+Synthesis verifies the output format and non-silent PCM before reporting
+success.
+
+After staging the [pinned smoke models and runtime](../../docs/integrating.md#stage-the-runtime-and-models),
+run these commands from the Vie repo root on Linux or Termux.
 
 ```sh
 cargo build --locked --release -p vieneu-ffi

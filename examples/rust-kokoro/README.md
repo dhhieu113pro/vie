@@ -1,7 +1,8 @@
 # Rust Kokoro CLI
 
-This example links only the Kokoro engine. Prepare the model files and set
-`ORT_DYLIB_PATH` as shown in the [integration guide](../../docs/integrating.md).
+This example links only the Kokoro engine. Follow the
+[clean-checkout quickstart](../../docs/integrating.md#quickstart-from-a-clean-checkout)
+for the full model download, runtime setup, and WAV check.
 Run this command from the Vie repo root.
 
 ```sh
