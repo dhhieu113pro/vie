@@ -160,6 +160,11 @@ your app can read. On iOS, [the iOS build script](../scripts/build-ios-reader.sh
 produces the static reader archive `libvieffi.a`. Link it with the ONNX Runtime
 framework for the device or simulator.
 
+The core workflow publishes `vie-ios-device-runtime` and
+`vie-ios-simulator-runtime`. Each artifact contains a tarball with
+`libvieffi.a` and `onnxruntime.xcframework` for linking from Xcode. Choose the
+artifact that matches the Rust target and the Vie revision used by your app.
+
 ## Use a Rust engine directly
 
 Install [`vie-core` from crates.io](https://crates.io/crates/vie-core/0.2.0) and select the engines you need.
