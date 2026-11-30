@@ -2,6 +2,8 @@
 name = "vieneu-g2p"
 version = "0.1.0"
 edition = "2021"
+license.workspace = true
+license-file.workspace = true
 description = "Vietnamese grapheme-to-phoneme bindings for Vie speech synthesis"
 repository = "https://github.com/dhhieu113pro/vie"
 

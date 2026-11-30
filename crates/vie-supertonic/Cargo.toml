@@ -2,6 +2,8 @@
 name = "vie-supertonic"
 version = "0.1.0"
 edition = "2021"
+license.workspace = true
+license-file.workspace = true
 description = "Local multilingual speech synthesis with Supertonic 3"
 repository = "https://github.com/dhhieu113pro/vie"
 
