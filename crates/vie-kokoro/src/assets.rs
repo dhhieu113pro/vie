@@ -85,21 +85,35 @@ pub fn load_voices(dir: &Path) -> Result<BTreeMap<String, Vec<f32>>, String> {
             None => continue,
         };
         let bytes = fs::read(&path).map_err(|e| format!("read {}: {e}", path.display()))?;
-        let row_bytes = STYLE_DIM * 4;
-        if bytes.is_empty() || bytes.len() % row_bytes != 0 {
-            return Err(format!(
-                "{}: {} bytes is not a whole number of {STYLE_DIM}-float style rows",
-                path.display(),
-                bytes.len()
-            ));
-        }
-        let floats = bytes
-            .chunks_exact(4)
-            .map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]]))
-            .collect();
+        let floats = decode_voice(&bytes).map_err(|error| format!("{}: {error}", path.display()))?;
         out.insert(name, floats);
     }
     Ok(out)
+}
+
+/// Decode the little-endian f32 rows in a voice file.
+pub fn decode_voice(bytes: &[u8]) -> Result<Vec<f32>, String> {
+    let row_bytes = STYLE_DIM * 4;
+    if bytes.is_empty() || !bytes.len().is_multiple_of(row_bytes) {
+        return Err(format!(
+            "{} bytes is not a whole number of {STYLE_DIM}-float style rows",
+            bytes.len()
+        ));
+    }
+    Ok(bytes
+        .chunks_exact(4)
+        .map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]]))
+        .collect())
+}
+
+/// Select the style row for a phoneme count.
+pub fn style_for_length(data: &[f32], n: usize) -> Option<&[f32]> {
+    let rows = data.len() / STYLE_DIM;
+    if rows == 0 {
+        return None;
+    }
+    let row = n.max(1).min(rows) - 1;
+    Some(&data[row * STYLE_DIM..(row + 1) * STYLE_DIM])
 }
 
 /// Style row for `voice` at `n` phonemes: `min(n, rows) - 1`, as Kokoro does.
@@ -114,12 +128,9 @@ pub fn voice_style(
             voices.keys().cloned().collect::<Vec<_>>().join(", ")
         )
     })?;
-    let rows = data.len() / STYLE_DIM;
-    if rows == 0 {
-        return Err(format!("voice `{voice}` has no style rows"));
-    }
-    let row = n.max(1).min(rows) - 1;
-    Ok(data[row * STYLE_DIM..(row + 1) * STYLE_DIM].to_vec())
+    style_for_length(data, n)
+        .map(<[f32]>::to_vec)
+        .ok_or_else(|| format!("voice `{voice}` has no style rows"))
 }
 
 /// Phoneme character → token id, vendored from the pinned HF repo's

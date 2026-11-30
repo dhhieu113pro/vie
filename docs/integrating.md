@@ -285,3 +285,9 @@ The [Flutter reader project](../examples/flutter-reader) generates a Kokoro
 WAV on Android and iOS. Its guide covers downloading the model and voice,
 staging the native runtime, running the app, and extracting the WAV. The
 Android and iOS simulator jobs launch the app and upload the WAVs it produces.
+
+## Run Kokoro in the browser
+
+The [WebAssembly example](../examples/web-kokoro) uses Vie's Rust text and voice
+preprocessing with ONNX Runtime Web for inference. Follow the guide to stage the
+Kokoro model, generate a WAV, and check the result in Chromium.

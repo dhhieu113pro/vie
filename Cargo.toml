@@ -7,6 +7,7 @@ members = [
     "crates/vieneu-g2p",
     "crates/vie-vieneu-turbo",
     "crates/vie-kokoro",
+    "crates/vie-web",
     "crates/vie-supertonic",
     "crates/vieneu-cli",
     "crates/vieneu-ffi",

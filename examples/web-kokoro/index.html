@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vie in the browser</title>
+  <style>
+    body { font: 1rem system-ui, sans-serif; max-width: 38rem; margin: 4rem auto; padding: 0 1.25rem; }
+    textarea { box-sizing: border-box; display: block; width: 100%; padding: .5rem; font: inherit; }
+    button { margin-top: 1rem; font: inherit; }
+    audio { display: block; margin: 1rem 0; width: 100%; }
+  </style>
+  <h1>Vie in the browser</h1>
+  <label for="text">Text to speak with Kokoro</label>
+  <textarea id="text" rows="4">Hello from Vie.</textarea>
+  <button id="generate" type="button">Generate WAV</button>
+  <p role="status"></p>
+  <audio controls hidden></audio>
+  <a id="download" download="vie-web.wav" hidden>Download WAV</a>
+  <script type="module" src="./page.mjs"></script>
+</html>
