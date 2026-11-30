@@ -12,7 +12,9 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 THIRD = ROOT / "third_party"
-ORT_VERSION = "1.31.1"
+DEFAULT_ORT_VERSION = "1.31.1"
+INTEL_MAC_WHEEL = "macosx_13_0_x86_64"
+INTEL_MAC_ORT_VERSION = "1.23.2"
 SEA_REV = "e825173f235d08ea19315b2b279fb11153b44cea"
 
 
@@ -38,6 +40,7 @@ def soxr_source():
 
 def main():
     wheel_platform = sys.argv[1]
+    ort_version = INTEL_MAC_ORT_VERSION if wheel_platform == INTEL_MAC_WHEEL else DEFAULT_ORT_VERSION
     THIRD.mkdir(exist_ok=True)
     windows = platform.system() == "Windows"
     if windows:
@@ -52,7 +55,7 @@ def main():
 
     ort_dir = THIRD / "onnxruntime" / "lib"
     ort_dir.mkdir(parents=True, exist_ok=True)
-    metadata = json.loads(fetch(f"https://pypi.org/pypi/onnxruntime/{ORT_VERSION}/json"))
+    metadata = json.loads(fetch(f"https://pypi.org/pypi/onnxruntime/{ort_version}/json"))
     wheel = next(file for file in metadata["urls"]
                  if file["filename"].endswith(f"cp312-cp312-{wheel_platform}.whl"))
     data = fetch(wheel["url"])
@@ -70,10 +73,10 @@ def main():
         ort = ort_dir / "onnxruntime.dll"
         sea_lib = "sea_g2p_rs.dll"
     elif platform.system() == "Darwin":
-        ort = ort_dir / f"libonnxruntime.{ORT_VERSION}.dylib"
+        ort = ort_dir / f"libonnxruntime.{ort_version}.dylib"
         sea_lib = "libsea_g2p_rs.dylib"
     else:
-        ort = ort_dir / f"libonnxruntime.so.{ORT_VERSION}"
+        ort = ort_dir / f"libonnxruntime.so.{ort_version}"
         sea_lib = "libsea_g2p_rs.so"
     if not ort.is_file():
         raise FileNotFoundError(ort)
