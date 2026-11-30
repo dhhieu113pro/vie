@@ -39,7 +39,8 @@ reader="$PWD/target/release/libvieneu_ffi.so"
 python3 examples/python-reader/synthesize.py "$reader" "$models" kokoro --list-voices
 python3 examples/python-reader/synthesize.py "$reader" "$models" kokoro "$demo/python.wav" \
   --voice af_heart --text "Hello from Vie."
-cargo run --locked --release -p vie-example-kokoro -- "$models" "$demo/rust.wav" "Hello from Vie."
+cargo run --locked --release --manifest-path examples/rust-kokoro/Cargo.toml -- \
+  "$models" "$demo/rust.wav" "Hello from Vie."
 ```
 
 The list includes `af_heart`. The Python command checks for non-silent mono
@@ -159,30 +160,30 @@ framework for the device or simulator.
 
 ## Use a Rust engine directly
 
-For a crates.io release, add the package and select one or more engines.
+Install [`vie-core` from crates.io](https://crates.io/crates/vie-core/0.1.0) and select the engines you need.
 
 ```sh
 cargo add vie-core@0.1.0 --features kokoro
 ```
 
-For a Git dependency, add `vie-core` with the engine feature you need. Replace `VIE_REVISION` with a commit SHA from
-Vie and keep that revision consistent across any Vie dependencies in your app.
+Cargo adds this dependency to your project.
 
 ```toml
 [dependencies]
-vie-core = { git = "https://github.com/dhhieu113pro/vie", rev = "VIE_REVISION", features = ["kokoro"] }
+vie-core = { version = "0.1.0", features = ["kokoro"] }
 ```
 
 Enable `vieneu`, `kokoro`, or `supertonic`. The modules have the same names
 as their features. You can also depend directly on the packages in the table.
 
-For an application that enables `vieneu`, install the native
-build dependencies from the README and carry forward the workspace's
-[`libsoxr-sys` patch](../Cargo.toml) in your application's root manifest.
+For an application that enables `vieneu`, install the native build
+dependencies in the README. On Windows, add the workspace's
+[`libsoxr-sys` patch](../Cargo.toml) to your application's root manifest
+so the binding can find the native SoXR installation.
 
 ```toml
 [patch.crates-io]
-libsoxr-sys = { git = "https://github.com/dhhieu113pro/vie", rev = "VIE_REVISION" }
+libsoxr-sys = { git = "https://github.com/dhhieu113pro/vie", rev = "6285bfbf50d978261fd5d9a7c9b44243f2b3ef75" }
 ```
 
 ### Kokoro
@@ -200,7 +201,8 @@ let sample_rate = engine.sample_rate();
 Run the complete [Rust Kokoro CLI](../examples/rust-kokoro) from the Vie repo.
 
 ```sh
-cargo run --locked -p vie-example-kokoro -- models kokoro.wav "Hello from Vie."
+cargo run --locked --release --manifest-path examples/rust-kokoro/Cargo.toml -- \
+  models kokoro.wav "Hello from Vie."
 ```
 
 ### VieNeu Turbo and Nano

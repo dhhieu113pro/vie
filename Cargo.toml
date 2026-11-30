@@ -10,9 +10,8 @@ members = [
     "crates/vie-supertonic",
     "crates/vieneu-cli",
     "crates/vieneu-ffi",
-    "examples/rust-kokoro",
 ]
-exclude = ["third_party"]
+exclude = ["examples/rust-kokoro", "third_party"]
 
 [workspace.package]
 license = "Apache-2.0"

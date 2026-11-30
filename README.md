@@ -19,8 +19,13 @@ can be used without pulling in the other engines.
 
 ## Integration examples
 
-The `vie-core` Rust package exposes three opt-in features named `vieneu`,
-`kokoro`, and `supertonic`. Each engine is also available as its own package.
+Add [`vie-core` from crates.io](https://crates.io/crates/vie-core/0.1.0) in
+your Rust project. Enable `vieneu`, `kokoro`, or `supertonic` for the engines
+you use.
+
+```sh
+cargo add vie-core@0.1.0 --features kokoro
+```
 
 The [integration guide](docs/integrating.md) covers engine selection, model
 setup, Rust dependencies, and the reader ABI. Try the

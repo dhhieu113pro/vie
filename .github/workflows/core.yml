@@ -84,7 +84,8 @@ jobs:
             SEA_G2P_BIN="$PWD/$models/sea_g2p.bin" python3 examples/python-reader/synthesize.py \
               "$native/libvieneu_ffi.so" "$models" "$engine" "target/example-wavs/$engine.wav"
           done
-          "$native/vie-example-kokoro" target/hosted-kokoro target/example-wavs/rust.wav "Hello from Vie."
+          cargo run --locked --release --manifest-path examples/rust-kokoro/Cargo.toml -- \
+            target/hosted-kokoro target/example-wavs/rust.wav "Hello from Vie."
           python3 - <<'PY'
           import wave
           with wave.open("target/example-wavs/rust.wav", "rb") as wav:
