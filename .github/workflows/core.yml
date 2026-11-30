@@ -235,7 +235,7 @@ jobs:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-apple-ios-sim
+          targets: aarch64-apple-ios-sim,aarch64-apple-ios
       - run: VIE_IOS_SMOKE=1 scripts/build-ios-reader.sh aarch64-apple-ios-sim
       - run: python3 scripts/fetch-smoke-models.py models
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
@@ -258,4 +258,20 @@ jobs:
         with:
           name: speech-aarch64-apple-ios-sim
           path: target/ios-smoke/*.wav
+          if-no-files-found: error
+
+      - name: Archive the iOS simulator runtime
+        run: tar -czf "$RUNNER_TEMP/vie-ios-simulator-runtime.tar.gz" -C third_party/ios libvieffi.a onnxruntime.xcframework
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vie-ios-simulator-runtime
+          path: ${{ runner.temp }}/vie-ios-simulator-runtime.tar.gz
+          if-no-files-found: error
+      - run: scripts/build-ios-reader.sh aarch64-apple-ios
+      - name: Archive the iOS device runtime
+        run: tar -czf "$RUNNER_TEMP/vie-ios-device-runtime.tar.gz" -C third_party/ios libvieffi.a onnxruntime.xcframework
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vie-ios-device-runtime
+          path: ${{ runner.temp }}/vie-ios-device-runtime.tar.gz
           if-no-files-found: error
