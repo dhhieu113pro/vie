@@ -9,6 +9,9 @@ listed below. The registry source packages contain no ONNX weights or voice
 packs. The smoke-test downloader records the exact model revisions.
 [Model download manifest](scripts/fetch-smoke-models.py)
 
+The Vie-hosted engine and voice ZIPs also include the upstream notices.
+[Hosted pack manifest](https://termux.io.vn/tts-engine/v1.json)
+
 ## Kokoro
 
 - **hexgrad** created Kokoro-82M. Vie uses its phoneme vocabulary and loads

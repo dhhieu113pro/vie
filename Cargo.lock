@@ -1474,14 +1474,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "vie-example-kokoro"
-version = "0.1.0"
-dependencies = [
- "hound",
- "vie-core",
-]
-
-[[package]]
 name = "vie-kokoro"
 version = "0.1.0"
 dependencies = [
