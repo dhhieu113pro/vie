@@ -63,7 +63,7 @@ The Vie-hosted engine and voice ZIPs also include the upstream notices.
 
 | Library | Used for | Upstream terms |
 | --- | --- | --- |
-| [ONNX Runtime](https://github.com/Microsoft/onnxruntime/blob/main/LICENSE) | ONNX inference for every engine. CI uses 1.31.1 on desktop and Android, and the 1.24.3 framework for iOS. | MIT and [binary third-party notices](https://github.com/microsoft/onnxruntime/blob/main/ThirdPartyNotices.txt) |
+| [ONNX Runtime](https://github.com/Microsoft/onnxruntime/blob/main/LICENSE) | ONNX inference for every engine. CI uses 1.31.1 on desktop and Android, 1.23.2 on Intel macOS, and the 1.24.3 framework for iOS. | MIT and [binary third-party notices](https://github.com/microsoft/onnxruntime/blob/main/ThirdPartyNotices.txt) |
 | [`ort`](https://github.com/pykeio/ort) | Rust bindings and session management | MIT OR Apache-2.0 |
 | [`libloading`](https://github.com/nagisa/rust_libloading/) | Loading the reader and sea-g2p dynamic libraries | ISC |
 | [SoX Resampler Library](https://sourceforge.net/projects/soxr/) by Rob Sykes and the SoXR contributors | VieNeu reference audio resampling with libsoxr 0.1.3 | LGPL-2.1-or-later, per the source archive's `LICENCE` |
@@ -76,3 +76,14 @@ The Vie-hosted engine and voice ZIPs also include the upstream notices.
 The [Cargo.lock](Cargo.lock) records all resolved Rust dependencies,
 including JSON, regular expression, random number, Unicode, and archive
 utilities and their transitive dependencies.
+
+
+## Flutter and browser examples
+
+| Library | Used for | Upstream terms |
+| --- | --- | --- |
+| [Flutter](https://github.com/flutter/flutter/blob/master/LICENSE) and [Material UI](https://pub.dev/packages/material_ui/license) | Flutter app and widgets | BSD-3-Clause |
+| [Dart FFI](https://pub.dev/packages/ffi/license) | Dart bindings to the Vie reader | BSD-3-Clause |
+| [ONNX Runtime Web](https://github.com/microsoft/onnxruntime/blob/main/LICENSE) | Kokoro inference in the browser with the WebAssembly execution provider | MIT |
+| [wasm-bindgen](https://github.com/wasm-bindgen/wasm-bindgen) | Rust and JavaScript bindings for the web example | MIT OR Apache-2.0 |
+| [Playwright](https://github.com/microsoft/playwright/blob/main/LICENSE) | Chromium speech synthesis test | Apache-2.0 |
