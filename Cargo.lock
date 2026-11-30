@@ -1497,6 +1497,7 @@ version = "0.1.0"
 dependencies = [
  "hound",
  "knf-rs",
+ "libc",
  "libloading 0.8.9",
  "num-complex",
  "ort",

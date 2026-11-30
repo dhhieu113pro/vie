@@ -38,11 +38,11 @@ cargo run --locked --release -p vieneu-ffi --example engine_smoke -- models targ
 
 GitHub Actions builds and synthesizes speech on Windows x64, Windows ARM64,
 Linux x86-64, Linux ARM64, macOS Apple Silicon, and the ARM64 iOS Simulator.
-Android x86-64 runs synthesis in an emulator. The Android ARM64 job builds
-artifacts for Termux and Android apps. Run the
-same smoke test on a connected Android device by dispatching the workflow
-with `termux_device` on a Linux self-hosted runner labeled `vie-android`.
-That runner needs `adb`, one authorized ARM64 device, Python 3 and curl.
+Both Android jobs run the synthesis smoke test on the Android 15 emulator.
+The ARM64 job executes the ARM64 binary through the emulator's native bridge.
+For physical-device coverage, dispatch the workflow with `termux_device` on
+a Linux self-hosted runner labeled `vie-android` with `adb`, one authorized
+ARM64 device, Python 3 and curl.
 
 For local Termux builds, install Rust, clang, cmake, pkg-config and libsoxr,
 or point `PKG_CONFIG_PATH` at your existing static libsoxr prefix and set

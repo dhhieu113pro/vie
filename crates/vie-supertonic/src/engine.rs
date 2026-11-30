@@ -119,6 +119,9 @@ impl SupertonicEngine {
         speed: f32,
         seed: u64,
     ) -> Result<Vec<f32>, String> {
+        if !(0.7..=2.0).contains(&speed) {
+            return Err(format!("Supertonic speed must be between 0.7 and 2.0, got {speed}"));
+        }
         let (ids, _) = encode(&self.indexer, text, lang);
         if ids.is_empty() {
             return Ok(Vec::new());

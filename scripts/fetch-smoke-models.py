@@ -37,7 +37,10 @@ ASSETS = [
     *files(KOKORO, "kokoro", "onnx/model.onnx", "voices/af_heart.bin"),
     *files(SUPERTONIC, "supertonic", "onnx/tts.json", "onnx/unicode_indexer.json",
            "onnx/duration_predictor.onnx", "onnx/text_encoder.onnx",
-           "onnx/vector_estimator.onnx", "onnx/vocoder.onnx", "voice_styles/F1.json"),
+           "onnx/vector_estimator.onnx", "onnx/vocoder.onnx"),
+    *files(SUPERTONIC, "supertonic",
+           *(f"voice_styles/{voice}.json"
+             for voice in ("F1", "F2", "F3", "F4", "F5", "M1", "M2", "M3", "M4", "M5"))),
 ]
 
 

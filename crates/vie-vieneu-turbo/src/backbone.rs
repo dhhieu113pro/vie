@@ -13,8 +13,8 @@ pub trait MemInfo {
     fn mem_available(&self) -> u64;
 }
 
-/// The real reader: `MemAvailable` from `/proc/meminfo`, in KiB. Unreadable /
-/// unparsable meminfo reports 0, which fails the guard (fail closed).
+/// Available memory in KiB, using the platform's memory accounting.
+/// An unavailable measurement reports 0 and fails the guard.
 pub struct ProcMemInfo;
 impl MemInfo for ProcMemInfo {
     fn mem_available(&self) -> u64 {
@@ -22,18 +22,64 @@ impl MemInfo for ProcMemInfo {
         {
             win_avail_kib()
         }
-        #[cfg(not(windows))]
+        #[cfg(all(target_os = "ios", not(target_abi = "sim")))]
+        {
+            extern "C" {
+                fn os_proc_available_memory() -> usize;
+            }
+            // iOS imposes a per-process memory budget on physical devices.
+            unsafe { os_proc_available_memory() as u64 / 1024 }
+        }
+        #[cfg(any(target_os = "macos", all(target_os = "ios", target_abi = "sim")))]
+        {
+            apple_avail_kib()
+        }
+        #[cfg(not(any(windows, target_os = "macos", target_os = "ios")))]
         {
             std::fs::read_to_string("/proc/meminfo")
                 .ok()
                 .and_then(|s| {
                     s.lines()
                         .find(|l| l.starts_with("MemAvailable:"))
-                        .and_then(|l| l.split_whitespace().nth(1).and_then(|n| n.parse::<u64>().ok()))
+                        .and_then(|l| {
+                            l.split_whitespace()
+                                .nth(1)
+                                .and_then(|n| n.parse::<u64>().ok())
+                        })
                 })
                 .unwrap_or(0)
         }
     }
+}
+
+#[cfg(any(target_os = "macos", all(target_os = "ios", target_abi = "sim")))]
+#[allow(deprecated)]
+fn apple_avail_kib() -> u64 {
+    extern "C" {
+        fn mach_port_deallocate(
+            task: libc::mach_port_t,
+            port: libc::mach_port_t,
+        ) -> libc::kern_return_t;
+    }
+
+    let mut stats = std::mem::MaybeUninit::<libc::vm_statistics64>::zeroed();
+    let mut count = libc::HOST_VM_INFO64_COUNT;
+    let (status, page_size) = unsafe {
+        let host = libc::mach_host_self();
+        let status = libc::host_statistics64(
+            host,
+            libc::HOST_VM_INFO64,
+            stats.as_mut_ptr().cast(),
+            &mut count,
+        );
+        mach_port_deallocate(libc::mach_task_self(), host);
+        (status, libc::sysconf(libc::_SC_PAGESIZE))
+    };
+    if status != libc::KERN_SUCCESS || page_size <= 0 {
+        return 0;
+    }
+    let stats = unsafe { stats.assume_init() };
+    (u64::from(stats.free_count) + u64::from(stats.inactive_count)) * page_size as u64 / 1024
 }
 
 /// Windows twin of `/proc/meminfo` `MemAvailable`: GlobalMemoryStatusEx's

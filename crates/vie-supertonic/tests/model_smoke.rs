@@ -31,6 +31,12 @@ fn synthesizes_vietnamese_with_real_models() {
     }
     let ort = vie_runtime::OrtEnv::from_env().expect("ORT init");
     let mut engine = SupertonicEngine::load(&models, &ort).expect("load");
+    for speed in [f32::MIN_POSITIVE, 2.01, f32::NAN] {
+        let error = engine
+            .synthesize("Xin chào.", Some("F1"), Some("vi"), speed, 42)
+            .expect_err("invalid speed");
+        assert!(error.contains("speed must be between 0.7 and 2.0"), "{error}");
+    }
     let wav = engine
         .synthesize("Xin chào.", Some("F1"), Some("vi"), 1.05, 42)
         .expect("synth");
