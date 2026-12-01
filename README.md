@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/vie-logo.png" width="112" height="112" alt="Vie logo">
+</p>
+
 # Vie
 
 Vie is the Rust speech synthesis runtime used by the Vie reader, its Dart
