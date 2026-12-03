@@ -1587,6 +1587,7 @@ dependencies = [
  "libloading 0.8.9",
  "serde_json",
  "vie-kokoro",
+ "vie-shared",
  "vie-supertonic",
  "vie-vieneu-turbo",
  "vieneu-platform",

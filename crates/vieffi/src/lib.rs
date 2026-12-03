@@ -10,6 +10,8 @@ use std::time::Instant;
 use std::sync::Mutex;
 
 mod reader;
+mod replay;
+pub use replay::vieneu_reader_replay_key_v1;
 
 pub use vie_vieneu_turbo;
 pub use reader::{vieneu_reader_close, vieneu_reader_open, vieneu_reader_synthesize};
