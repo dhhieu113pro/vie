@@ -1,5 +1,6 @@
 use std::ffi::{c_char, c_int, CString};
 use std::fs;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
@@ -50,17 +51,35 @@ impl LoadedEngine {
     }
 }
 
+// This receipt is written atomically by the mobile install adapter. A change
+// forces a fresh session even when the engine kind and directory stay the same.
+fn installed_revision(root: &Path, kind: EngineKind) -> Option<Vec<u8>> {
+    let path = root
+        .join(".reader-replay")
+        .join(format!("{}.json", kind.model_id()));
+    let mut receipt = Vec::new();
+    fs::File::open(path)
+        .ok()?
+        .take(1025)
+        .read_to_end(&mut receipt)
+        .ok()?;
+    (receipt.len() <= 1024).then_some(receipt)
+}
+
 #[derive(Default)]
 struct Reader {
     engine: Option<LoadedEngine>,
+    revision: Option<Vec<u8>>,
 }
 
 impl Reader {
     fn engine(&mut self, kind: EngineKind, root: &Path) -> Result<&mut LoadedEngine, String> {
-        if self.engine.as_ref().map(LoadedEngine::kind) != Some(kind) {
+        let revision = installed_revision(root, kind);
+        if self.engine.as_ref().map(LoadedEngine::kind) != Some(kind) || self.revision != revision {
             // Release the previous model before allocating another one's sessions.
             self.engine = None;
             self.engine = Some(LoadedEngine::load(kind, root)?);
+            self.revision = revision;
         }
         Ok(self.engine.as_mut().expect("engine loaded"))
     }
