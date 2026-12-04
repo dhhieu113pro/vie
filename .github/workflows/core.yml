@@ -127,11 +127,23 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
-      - run: |
+      - name: Prepare the shared Android NDK
+        run: |
+          # Match Flutter 3.50.1 so Gradle does not install a second NDK
+          # after Rust, Flutter and the smoke models have filled the disk.
+          ndk_version=28.2.13676358
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          shopt -s nullglob
+          for ndk in "$ANDROID_HOME"/ndk/*; do
+            [[ -f "$ndk/source.properties" ]] || continue
+            version=${ndk##*/}
+            [[ "$version" == "$ndk_version" ]] || "$sdkmanager" --sdk_root="$ANDROID_HOME" --uninstall "ndk;$version"
+          done
+          df -h "$ANDROID_HOME" "$RUNNER_TEMP"
+          "$sdkmanager" --sdk_root="$ANDROID_HOME" "ndk;$ndk_version"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$ndk_version" >> "$GITHUB_ENV"
           sudo apt-get update
           sudo apt-get install -y libclang-dev
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.2.12479018"
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
       - run: scripts/build-android.sh ${{ matrix.target }}
       - uses: actions/upload-artifact@v4
         with:
