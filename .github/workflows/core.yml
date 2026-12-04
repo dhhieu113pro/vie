@@ -154,7 +154,6 @@ jobs:
           if-no-files-found: error
       - if: matrix.arch == 'x64'
         run: |
-          sudo chmod a+rw /dev/kvm
           python3 scripts/fetch-smoke-models.py models
       - if: matrix.arch == 'x64'
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
@@ -169,24 +168,52 @@ jobs:
           dart format --output=none --set-exit-if-changed lib
           flutter analyze --no-pub
           flutter build apk --debug --no-pub --target-platform android-x64 --dart-define=VIE_SMOKE=true
-      - if: matrix.arch == 'x64'
-        uses: reactivecircus/android-emulator-runner@v2
+      - uses: actions/upload-artifact@v4
+        if: matrix.arch == 'x64'
+        with:
+          name: flutter-android-x64-smoke-apk
+          path: examples/flutter-reader/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 3
+
+  android_x64_synthesis:
+    name: Android x64 emulator synthesis
+    needs: android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: vie-x86_64-linux-android
+          path: native
+      - uses: actions/download-artifact@v4
+        with:
+          name: flutter-android-x64-smoke-apk
+          path: examples/flutter-reader/build/app/outputs/flutter-apk
+      - name: Prepare emulator smoke inputs
+        run: |
+          chmod +x native/examples/engine_smoke
+          sudo chmod a+rw /dev/kvm
+          python3 scripts/fetch-smoke-models.py models
+          df -h "$ANDROID_HOME" "$RUNNER_TEMP"
+      - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
           arch: x86_64
           target: google_apis
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096
           script: |
-            scripts/run-android-smoke.sh target/x86_64-linux-android/release models target/smoke x86_64
+            scripts/run-android-smoke.sh native models target/smoke x86_64
             examples/flutter-reader/smoke.sh android target/flutter-smoke/android.wav
       - uses: actions/upload-artifact@v4
-        if: matrix.arch == 'x64'
         with:
           name: flutter-android-wav
           path: target/flutter-smoke/android.wav
           if-no-files-found: error
-      - if: matrix.arch == 'x64'
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: speech-x86_64-linux-android
           path: target/smoke/*.wav
@@ -194,7 +221,7 @@ jobs:
 
   android_arm64_synthesis:
     name: Android ARM64 synthesis
-    needs: android
+    needs: [android, android_x64_synthesis]
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
     steps:
@@ -217,7 +244,7 @@ jobs:
   termux:
     name: Android ARM64 device synthesis
     if: github.event_name == 'workflow_dispatch' && inputs.termux_device
-    needs: android
+    needs: [android, android_x64_synthesis]
     runs-on: [self-hosted, linux, vie-android]
     timeout-minutes: 45
     steps:
