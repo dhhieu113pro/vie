@@ -14,6 +14,8 @@ C ABI exports `vieneu_reader_*` functions.
 - `vie-kokoro` and `vie-supertonic` implement their respective engines.
 - `vieffi` exposes the shared reader ABI. `vieneu-cli` retains the original
   Turbo CLI and reference tests.
+- [`vie-shared`](crates/vie-shared) holds platform-neutral application rules,
+  starting with document replay keys. It does not depend on an engine or UI.
 - `vieneu-g2p` and `vieneu-platform` provide phonemization and platform support.
 
 Use a single engine package with `cargo build -p vie-vieneu-turbo`,

@@ -1,0 +1,11 @@
+[package]
+name = "vie-shared"
+version = "0.1.0"
+edition = "2021"
+license.workspace = true
+description = "Platform-neutral application rules for Vie clients"
+repository = "https://github.com/dhhieu113pro/vie"
+publish = false
+
+[dependencies]
+sha2 = "0.10"

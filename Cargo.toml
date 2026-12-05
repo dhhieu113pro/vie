@@ -3,6 +3,7 @@ resolver = "2"
 members = [
     "crates/vie-core",
     "crates/vie-runtime",
+    "crates/vie-shared",
     "crates/vieneu-platform",
     "crates/vieneu-g2p",
     "crates/vie-vieneu-turbo",
