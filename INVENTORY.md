@@ -18,9 +18,9 @@
 
 ## Colab
 
-- Notebook generator: `tools/fixture_notebook.py` → `tools/fixtures_colab.ipynb` (generated, not committed).
-- Cell order: pinned header → `%pip install onnxruntime==V vieneu==3.7.1 numpy` → fixture battery (embedded verbatim from `tools/fixture_cells.py`, Task 7 — landed 2026-10-30, notebook regenerated) → sha256 manifest `fixtures.sha256` + `shutil.make_archive("fixtures")`.
-- Exactly reproducible because: battery source pinned by file, ORT pinned `V` = 1.31.1, SDK pinned 3.7.1.
+- Canonical notebook: `tools/fixtures_colab.ipynb`. Run `cargo run --locked -p vie-fixture-oracle -- check` to check its structure and version pins. To export an uploadable copy without Python, run `cargo run --locked -p vie-fixture-oracle -- export /path/to/fixtures_colab.ipynb`. The export refuses to replace an existing file.
+- Cell order: pinned header → install ORT and SDK → fixture battery → SHA-256 manifest and fixture archive. Only Colab fixture regeneration runs Python: the expected outputs must come from the independent upstream `vieneu==3.7.1` SDK, not the Rust runtime under test. The Rust command validates and exports the notebook without running it.
+- ORT and SDK are pinned. Existing upstream download and NumPy behavior is unchanged; these two version pins alone do not make remote assets immutable.
 - User flow: open <https://colab.research.google.com/> — File ▸ Upload notebook ▸ `tools/fixtures_colab.ipynb`; Runtime ▸ Run all; download `fixtures.zip` to the phone's Downloads.
 - Import: `tools/import_fixtures.sh [zip]` (default `~/storage/downloads/fixtures.zip`) — checks `fixtures.sha256` inside the archive before unpacking anything into `crates/vie-vieneu-turbo/tests/`, refuses a missing `fixtures.sha256`, a sha mismatch, missing battery dirs/artifacts, or a missing `battery-01.wav`.
 
@@ -169,7 +169,7 @@ guard; audible verdict = enrolled-voice synthesis + HUMAN LISTEN (Phase-1 02/03
 instrument). Emb max|Δ| pinned at 1.2e-2 (first-run max + margin; the emb only
 influxes through the xvec anchor, LN-scaled in `_speaker_anchor`).
 
-§Enroll fixture recipe (notebook cells, `tools/fixture_cells.py` Phase-2 block; battery = `enroll-01` ← `battery-01/out.wav`, `enroll-02` ← `battery-05/out.wav`), each artifact dumped at its own boundary:
+§Enroll fixture recipe (`tools/fixtures_colab.ipynb`, Phase-2 block; battery = `enroll-01` ← `battery-01/out.wav`, `enroll-02` ← `battery-05/out.wav`), each artifact dumped at its own boundary:
 - boundary 0: `_load_mono(clip, None)` + head-trim 8 s (quotes above) → `meta.json` records `src_sample_rate`/`src_samples`.
 - boundary 1: `OnnxDenoiser(denoiser.onnx).denoise(wav, sr)` → `denoised.wav` (44100 f32).
 - boundary 2: `high_quality_resample(clean, 44100, 16000)` → `extract_fbank(..., n_mels=80, dither=0.0, mean_norm=False)` → `fbank.npy`; `fbank_norm.npy` = raw minus column mean (the ONLY subtraction; dumped separately so the Rust side can pin both ends).

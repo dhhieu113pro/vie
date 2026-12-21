@@ -145,7 +145,7 @@ pub fn synthesize(
 }
 
 /// Minimal float32 PCM WAV writer — same container the fixture generator
-/// writes (`fixture_cells.py` `write_wav_f32`: 1 ch, tag 3, mono).
+/// writes (`tools/fixtures_colab.ipynb` `write_wav_f32`: 1 ch, tag 3, mono).
 pub fn save_wav(samples: &[f32], sr: u32, path: &Path) -> Result<(), String> {
     let spec = hound::WavSpec {
         sample_format: hound::SampleFormat::Float,
