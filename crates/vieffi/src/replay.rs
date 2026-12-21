@@ -1,7 +1,7 @@
 use std::ffi::{c_char, CString};
 
 use serde_json::Value;
-use vie_shared::{replay_key, ReplayInput};
+use vie_core::replay::{replay_key, ReplayInput};
 
 fn digest(value: &Value) -> Option<[u8; 32]> {
     let raw = value.as_str()?;

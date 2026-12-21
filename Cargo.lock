@@ -1508,6 +1508,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 name = "vie-core"
 version = "0.2.0"
 dependencies = [
+ "sha2",
  "vie-kokoro",
  "vie-runtime",
  "vie-supertonic",
@@ -1536,13 +1537,6 @@ name = "vie-runtime"
 version = "0.2.0"
 dependencies = [
  "ort",
-]
-
-[[package]]
-name = "vie-shared"
-version = "0.1.0"
-dependencies = [
- "sha2",
 ]
 
 [[package]]
@@ -1594,8 +1588,8 @@ dependencies = [
  "hound",
  "libloading 0.8.9",
  "serde_json",
+ "vie-core",
  "vie-kokoro",
- "vie-shared",
  "vie-supertonic",
  "vie-vieneu-turbo",
  "vieneu-platform",
