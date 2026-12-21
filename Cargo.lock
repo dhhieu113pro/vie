@@ -1584,6 +1584,7 @@ dependencies = [
 name = "vieffi"
 version = "0.1.0"
 dependencies = [
+ "hound",
  "libloading 0.8.9",
  "serde_json",
  "vie-kokoro",
