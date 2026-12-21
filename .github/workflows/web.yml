@@ -9,7 +9,7 @@ on:
       - 'crates/vie-kokoro/**'
       - 'crates/vie-web/**'
       - 'examples/web-kokoro/**'
-      - 'scripts/fetch-hosted-pack.py'
+      - 'tools/vie-assets/**'
   push:
     branches: [main]
     paths:
@@ -19,7 +19,7 @@ on:
       - 'crates/vie-kokoro/**'
       - 'crates/vie-web/**'
       - 'examples/web-kokoro/**'
-      - 'scripts/fetch-hosted-pack.py'
+      - 'tools/vie-assets/**'
 
 permissions:
   contents: read
@@ -52,7 +52,7 @@ jobs:
           "$RUNNER_TEMP/${archive%.tar.gz}/wasm-bindgen" --target web \
             --out-dir examples/web-kokoro/pkg target/wasm32-unknown-unknown/release/vie_web.wasm
       - name: Stage Kokoro and its voices
-        run: python3 scripts/fetch-hosted-pack.py kokoro examples/web-kokoro/models
+        run: cargo run --locked --manifest-path tools/vie-assets/Cargo.toml -- fetch-hosted-pack kokoro examples/web-kokoro/models
       - name: Synthesize speech in Chromium
         working-directory: examples/web-kokoro
         run: |

@@ -23,15 +23,15 @@ voices from the [Vie hosted manifest](https://termux.io.vn/tts-engine/v1.json).
 
 ```sh
 sudo apt-get update
-sudo apt-get install -y build-essential cmake pkg-config libclang-dev libsoxr-dev curl git python3
+sudo apt-get install -y build-essential cmake pkg-config libclang-dev libsoxr-dev curl git
 git clone https://github.com/dhhieu113pro/vie.git
 cd vie
 
 demo="$(mktemp -d)"
 models="$demo/models"
-python3 scripts/fetch-hosted-pack.py kokoro "$models"
+cargo run --locked --manifest-path tools/vie-assets/Cargo.toml -- fetch-hosted-pack kokoro "$models"
 
-GITHUB_ENV="$demo/native.env" python3 scripts/prepare-desktop.py manylinux_2_28_x86_64
+GITHUB_ENV="$demo/native.env" cargo run --locked --manifest-path tools/vie-assets/Cargo.toml -- prepare-desktop manylinux_2_28_x86_64
 while IFS= read -r entry; do export "$entry"; done < "$demo/native.env"
 cargo build --locked --release -p vieffi
 
@@ -66,7 +66,7 @@ models="$demo/models"
 run="$(gh run list -R dhhieu113pro/vie --workflow core.yml --branch main --status success \
   --limit 1 --json databaseId --jq '.[0].databaseId')"
 gh run download "$run" -R dhhieu113pro/vie -n vie-aarch64-linux-android -D "$demo/native"
-python3 scripts/fetch-hosted-pack.py kokoro "$models"
+cargo run --locked --manifest-path tools/vie-assets/Cargo.toml -- fetch-hosted-pack kokoro "$models"
 
 export LD_LIBRARY_PATH="$demo/native:${LD_LIBRARY_PATH:-$PREFIX/lib}"
 export ORT_DYLIB_PATH="$demo/native/libonnxruntime.so"
@@ -86,13 +86,13 @@ ID is the first column printed by `--list-voices`.
 Reuse the runtime and reader from the quickstart for Turbo or Supertonic 3.
 
 ```sh
-python3 scripts/fetch-hosted-pack.py vieneu-turbo "$demo/turbo-models"
+cargo run --locked --manifest-path tools/vie-assets/Cargo.toml -- fetch-hosted-pack vieneu-turbo "$demo/turbo-models"
 export SEA_G2P_BIN="$demo/turbo-models/sea_g2p.bin"
 cargo run --locked --release -p vieffi --example reader_cli -- "$reader" "$demo/turbo-models" vieneu-turbo --list-voices
 cargo run --locked --release -p vieffi --example reader_cli -- "$reader" "$demo/turbo-models" vieneu-turbo "$demo/turbo.wav" \
   --voice ngoc_huyen --text "Xin chào các bạn."
 
-python3 scripts/fetch-hosted-pack.py supertonic-3 "$demo/supertonic-models"
+cargo run --locked --manifest-path tools/vie-assets/Cargo.toml -- fetch-hosted-pack supertonic-3 "$demo/supertonic-models"
 cargo run --locked --release -p vieffi --example reader_cli -- "$reader" "$demo/supertonic-models" supertonic-3 --list-voices
 cargo run --locked --release -p vieffi --example reader_cli -- "$reader" "$demo/supertonic-models" supertonic-3 "$demo/supertonic.wav" \
   --voice F1 --text "Hello from Vie."
@@ -108,7 +108,7 @@ From a clone of Vie, fetch the pinned smoke-test model set. It includes the
 voices in the table and uses about 1.8 GB of disk space.
 
 ```sh
-python3 scripts/fetch-smoke-models.py models
+cargo run --locked --manifest-path tools/vie-assets/Cargo.toml -- fetch-smoke-models models
 ```
 
 Keep the model layout intact. Pass the `models` directory to the VieNeu engines
@@ -121,7 +121,7 @@ or 1.23.2 on Intel macOS. VieNeu also
 uses `SEA_G2P_LIB` and `SEA_G2P_BIN` for the sea-g2p library and its model
 file. Set these before initializing Vie.
 
-| Desktop target | Argument to `scripts/prepare-desktop.py` |
+| Desktop target | Argument to `vie-assets prepare-desktop` |
 | --- | --- |
 | Linux x64 | `manylinux_2_28_x86_64` |
 | Linux ARM64 | `manylinux_2_28_aarch64` |
@@ -138,7 +138,7 @@ environment and make the adjacent runtime DLLs available to the loader.
 
 ```sh
 vie_env="$(mktemp)"
-GITHUB_ENV="$vie_env" python3 scripts/prepare-desktop.py manylinux_2_28_x86_64
+GITHUB_ENV="$vie_env" cargo run --locked --manifest-path tools/vie-assets/Cargo.toml -- prepare-desktop manylinux_2_28_x86_64
 while IFS= read -r entry; do export "$entry"; done < "$vie_env"
 rm -- "$vie_env"
 export SEA_G2P_BIN="$PWD/models/sea_g2p.bin"

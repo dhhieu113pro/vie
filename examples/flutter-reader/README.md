@@ -18,7 +18,7 @@ app and the Android copy of the model.
 
 ```sh
 demo="$(mktemp -d)"
-python3 scripts/fetch-hosted-pack.py kokoro "$demo/models"
+cargo run --locked --manifest-path tools/vie-assets/Cargo.toml -- fetch-hosted-pack kokoro "$demo/models"
 ```
 
 ## Android

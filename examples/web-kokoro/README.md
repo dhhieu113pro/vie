@@ -4,7 +4,7 @@ Vie phonemizes text and prepares voice styles in Rust compiled to WebAssembly.
 ONNX Runtime Web runs Kokoro inference with its WASM execution provider.
 The page plays a generated WAV and offers it for download.
 
-From the repository root, install Rust, Node.js, Python 3, and curl. Build the
+From the repository root, install Rust, Node.js, and curl. Build the
 Rust module, install the browser runtime, and stage the hosted model pack.
 
 ```sh
@@ -14,10 +14,10 @@ cargo build --locked --release --target wasm32-unknown-unknown -p vie-web
 wasm-bindgen --target web --out-dir examples/web-kokoro/pkg \
   target/wasm32-unknown-unknown/release/vie_web.wasm
 
-python3 scripts/fetch-hosted-pack.py kokoro examples/web-kokoro/models
+cargo run --locked --manifest-path tools/vie-assets/Cargo.toml -- fetch-hosted-pack kokoro examples/web-kokoro/models
 cd examples/web-kokoro
 npm ci
-python3 -m http.server --bind 127.0.0.1 5129
+cargo run --locked --manifest-path ../../tools/vie-assets/Cargo.toml -- serve . --port 5129
 ```
 
 Open `http://127.0.0.1:5129` and select **Generate WAV**. The first run loads

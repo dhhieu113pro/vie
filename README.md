@@ -46,7 +46,7 @@ Build the Rust workspace with `cargo build --locked --workspace`. Desktop
 builds need a C/C++ compiler, CMake, libclang and libsoxr development files.
 On Debian or Ubuntu use `libclang-dev` and `libsoxr-dev`. On macOS use
 `brew install libsoxr` and Xcode. On Windows use the MSVC toolchain and the
-libsoxr install produced by `scripts/prepare-desktop.py` (set `GITHUB_ENV`
+libsoxr install produced by `vie-assets prepare-desktop` (set `GITHUB_ENV`
 to an output file and load its runtime paths in your shell).
 
 For desktop and Android, set `ORT_DYLIB_PATH` to ONNX Runtime 1.31.1
@@ -55,7 +55,7 @@ The iOS build uses the 1.24.3 framework and static sea-g2p. Models may be
 staged separately from the code. To synthesize one sentence with each engine:
 
 ```sh
-python3 scripts/fetch-smoke-models.py models
+cargo run --locked --manifest-path tools/vie-assets/Cargo.toml -- fetch-smoke-models models
 cargo run --locked --release -p vieffi --example engine_smoke -- models target/smoke
 ```
 
@@ -67,13 +67,19 @@ test runs the Android executable on an ARM64 runner with Android's Bionic
 runtime and publishes the resulting WAVs.
 For physical-device coverage, dispatch the workflow with `termux_device` on
 a Linux self-hosted runner labeled `vie-android` with `adb`, one authorized
-ARM64 device, Python 3 and curl.
+ARM64 device, Rust/Cargo and curl.
 
 For local Termux builds, install Rust, clang, cmake, pkg-config and libsoxr,
 or point `PKG_CONFIG_PATH` at your existing static libsoxr prefix and set
 `PKG_CONFIG_ALL_STATIC=1`. Preserve `LD_LIBRARY_PATH` if your C++ runtime
 is outside the standard Termux library directory. Reference parity tests may
 require the WAV/array fixtures described in [INVENTORY.md](INVENTORY.md).
+
+The repository tools build and run with Cargo. GitHub Actions checks the
+[LiveReader benchmark](docs/live-reader-bench.md) and asset tooling on Linux.
+The Colab notebook remains an independent reference for regenerating golden
+fixtures; it uses the upstream Python SDK in Colab, outside the Rust build
+and CI. See [the fixture inventory](INVENTORY.md) for its Cargo exporter.
 
 Model weights and voices retain their upstream licenses. The smoke workflow
 downloads the models from their pinned upstream revisions at run time.

@@ -71,13 +71,16 @@ jobs:
           $llvm = Join-Path $env:ProgramFiles 'LLVM\bin'
           if (!(Test-Path "$llvm\libclang.dll")) { throw "libclang.dll missing in $llvm" }
           "LIBCLANG_PATH=$llvm" >> $env:GITHUB_ENV
-      - run: python scripts/prepare-desktop.py ${{ matrix.wheel }}
+      - run: cargo run --locked --manifest-path tools/vie-assets/Cargo.toml -- prepare-desktop ${{ matrix.wheel }}
       - run: cargo test --locked --target ${{ matrix.target }} --workspace --lib
+      - name: Test the Rust asset and developer tools
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
+        run: cargo test --locked --manifest-path tools/vie-assets/Cargo.toml
       - name: Test LiveReader benchmark logic
         if: matrix.target == 'x86_64-unknown-linux-gnu'
         run: cargo test --locked -p vieffi --example live_reader_bench
       - run: cargo build --locked --target ${{ matrix.target }} --release --workspace
-      - run: python scripts/fetch-smoke-models.py models
+      - run: cargo run --locked --manifest-path tools/vie-assets/Cargo.toml -- fetch-smoke-models models
       - run: cargo run --locked --target ${{ matrix.target }} --release -p vieffi --example engine_smoke -- models target/smoke
       - name: Run the hosted voice pack examples
         if: matrix.target == 'x86_64-unknown-linux-gnu'
@@ -86,7 +89,7 @@ jobs:
           native=target/x86_64-unknown-linux-gnu/release
           for engine in kokoro vieneu-turbo supertonic-3; do
             models="target/hosted-$engine"
-            python3 scripts/fetch-hosted-pack.py "$engine" "$models"
+            cargo run --locked --manifest-path tools/vie-assets/Cargo.toml -- fetch-hosted-pack "$engine" "$models"
             cargo run --locked --release --target x86_64-unknown-linux-gnu -p vieffi --example reader_cli -- "$native/libvieffi.so" "$models" "$engine" --list-voices
             SEA_G2P_BIN="$PWD/$models/sea_g2p.bin" cargo run --locked --release --target x86_64-unknown-linux-gnu -p vieffi --example reader_cli -- \
               "$native/libvieffi.so" "$models" "$engine" "target/example-wavs/$engine.wav"
@@ -161,7 +164,7 @@ jobs:
           if-no-files-found: error
       - if: matrix.arch == 'x64'
         run: |
-          python3 scripts/fetch-smoke-models.py models
+          cargo run --locked --manifest-path tools/vie-assets/Cargo.toml -- fetch-smoke-models models
       - if: matrix.arch == 'x64'
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
         with:
@@ -192,6 +195,7 @@ jobs:
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
       - uses: actions/download-artifact@v4
         with:
           name: vie-x86_64-linux-android
@@ -204,7 +208,7 @@ jobs:
         run: |
           chmod +x native/examples/engine_smoke
           sudo chmod a+rw /dev/kvm
-          python3 scripts/fetch-smoke-models.py models
+          cargo run --locked --manifest-path tools/vie-assets/Cargo.toml -- fetch-smoke-models models
           df -h "$ANDROID_HOME" "$RUNNER_TEMP"
       - uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -235,12 +239,13 @@ jobs:
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
       - uses: actions/download-artifact@v4
         with:
           name: vie-aarch64-linux-android
           path: native
       - run: chmod +x native/examples/engine_smoke
-      - run: python3 scripts/fetch-smoke-models.py models
+      - run: cargo run --locked --manifest-path tools/vie-assets/Cargo.toml -- fetch-smoke-models models
       - run: scripts/run-android-arm64-smoke.sh native models target/smoke
       - uses: actions/upload-artifact@v4
         with:
@@ -263,7 +268,7 @@ jobs:
           name: vie-aarch64-linux-android
           path: native
       - run: chmod +x native/examples/engine_smoke
-      - run: python3 scripts/fetch-smoke-models.py models
+      - run: cargo run --locked --manifest-path tools/vie-assets/Cargo.toml -- fetch-smoke-models models
       - run: scripts/run-android-smoke.sh native models target/smoke
       - uses: actions/upload-artifact@v4
         with:
@@ -283,7 +288,7 @@ jobs:
         with:
           targets: aarch64-apple-ios-sim,aarch64-apple-ios
       - run: VIE_IOS_SMOKE=1 scripts/build-ios-reader.sh aarch64-apple-ios-sim
-      - run: python3 scripts/fetch-smoke-models.py models
+      - run: cargo run --locked --manifest-path tools/vie-assets/Cargo.toml -- fetch-smoke-models models
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
         with:
           flutter-version: '3.50.1'
