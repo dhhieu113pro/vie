@@ -6,18 +6,12 @@ platform=${1:?usage: smoke.sh android|ios OUTPUT.wav}
 output=${2:?pass the WAV artifact path}
 mkdir -p "$(dirname "$output")"
 
+root=$(cd "$app/../.." && pwd)
+# Build before polling so tool compilation cannot consume the device timeout.
+cargo build --locked --manifest-path "$root/tools/vie-assets/Cargo.toml"
 verify() {
-  python3 - "$output" <<'PY'
-import sys
-import wave
-
-with wave.open(sys.argv[1], "rb") as audio:
-    assert (audio.getnchannels(), audio.getsampwidth(), audio.getframerate()) == (1, 2, 24000)
-    frames = audio.getnframes()
-    pcm = audio.readframes(frames)
-    assert len(pcm) == frames * 2 and any(pcm)
-    print(f"{sys.argv[1]} has {frames} frames of non-silent mono PCM16 at 24 kHz")
-PY
+  cargo run --quiet --locked --manifest-path "$root/tools/vie-assets/Cargo.toml" -- \
+    verify-wav "$output" 24000
 }
 
 case "$platform" in

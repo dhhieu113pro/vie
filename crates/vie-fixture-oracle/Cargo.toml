@@ -1,0 +1,10 @@
+[package]
+name = "vie-fixture-oracle"
+version = "0.1.0"
+edition = "2021"
+license.workspace = true
+description = "Validate and export Vie's independent upstream parity notebook"
+publish = false
+
+[dependencies]
+serde_json = "1"

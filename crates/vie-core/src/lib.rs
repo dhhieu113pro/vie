@@ -4,6 +4,8 @@
 //! `supertonic` for Supertonic 3. Each engine is also available as a
 //! separate Cargo package.
 
+pub mod replay;
+
 pub use vie_runtime::OrtEnv;
 
 #[cfg(feature = "vieneu")]

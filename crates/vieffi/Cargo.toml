@@ -16,4 +16,7 @@ libloading = "0.8.9"
 vie-kokoro = { path = "../vie-kokoro" }
 vie-supertonic = { path = "../vie-supertonic" }
 serde_json = "1"
-vie-shared = { path = "../vie-shared" }
+vie-core = { path = "../vie-core", version = "0.2.0", default-features = false }
+
+[dev-dependencies]
+hound = "3.5.1"

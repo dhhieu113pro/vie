@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-//! Platform-neutral application rules for Vie clients. No engine or UI dependency.
+//! Platform-neutral replay identity. Computing a key does not load an engine.
 
 use sha2::{Digest, Sha256};
 
@@ -55,6 +55,7 @@ pub fn replay_key(input: ReplayInput<'_>) -> Option<ReplayKey> {
     }
 
     let mut hash = Sha256::new();
+    // Keep the historical v1 domain tag: the crate move must not invalidate caches.
     hash.update(b"vie-shared:replay:v1\0");
     field(&mut hash, input.effective_text.as_bytes());
     field(&mut hash, input.engine_id.as_bytes());

@@ -23,48 +23,39 @@ voices from the [Vie hosted manifest](https://termux.io.vn/tts-engine/v1.json).
 
 ```sh
 sudo apt-get update
-sudo apt-get install -y build-essential cmake pkg-config libclang-dev libsoxr-dev curl git python3
+sudo apt-get install -y build-essential cmake pkg-config libclang-dev libsoxr-dev curl git
 git clone https://github.com/dhhieu113pro/vie.git
 cd vie
 
 demo="$(mktemp -d)"
 models="$demo/models"
-python3 scripts/fetch-hosted-pack.py kokoro "$models"
+cargo run --locked --manifest-path tools/vie-assets/Cargo.toml -- fetch-hosted-pack kokoro "$models"
 
-GITHUB_ENV="$demo/native.env" python3 scripts/prepare-desktop.py manylinux_2_28_x86_64
+GITHUB_ENV="$demo/native.env" cargo run --locked --manifest-path tools/vie-assets/Cargo.toml -- prepare-desktop manylinux_2_28_x86_64
 while IFS= read -r entry; do export "$entry"; done < "$demo/native.env"
 cargo build --locked --release -p vieffi
 
 reader="$PWD/target/release/libvieffi.so"
-python3 examples/python-reader/synthesize.py "$reader" "$models" kokoro --list-voices
-python3 examples/python-reader/synthesize.py "$reader" "$models" kokoro "$demo/python.wav" \
+cargo run --locked --release -p vieffi --example reader_cli -- "$reader" "$models" kokoro --list-voices
+cargo run --locked --release -p vieffi --example reader_cli -- "$reader" "$models" kokoro "$demo/reader.wav" \
   --voice af_heart --text "Hello from Vie."
 cargo run --locked --release --manifest-path examples/rust-kokoro/Cargo.toml -- \
   "$models" "$demo/rust.wav" "Hello from Vie."
 ```
 
-The list includes `af_heart`. The Python command checks for non-silent mono
+The list includes `af_heart`. The reader command checks for non-silent mono
 PCM16 at 24 kHz and prints the file path. Run this command to check both files.
 
 ```sh
-python3 - "$demo" <<'PY'
-import sys
-import wave
-from pathlib import Path
-
-for filename in ("python.wav", "rust.wav"):
-    path = Path(sys.argv[1]) / filename
-    with wave.open(str(path), "rb") as audio:
-        assert (audio.getnchannels(), audio.getsampwidth(), audio.getframerate()) == (1, 2, 24_000)
-        frames = audio.getnframes()
-        assert frames and any(audio.readframes(frames))
-        print(f"{path}: {frames / 24_000:.2f}s of mono PCM16 at 24000 Hz")
-PY
+for name in reader rust; do
+  cargo run --locked --release -p vieffi --example reader_cli -- \
+    --verify-wav "$demo/$name.wav" 24000
+done
 ```
 
-### Run the Python reader on ARM64 Termux
+### Run the Rust reader on ARM64 Termux
 
-From the Vie checkout, install `python`, `curl`, and `gh` with `pkg`. Sign in
+From the Vie checkout, install Rust and the native build prerequisites, plus `curl` and `gh` with `pkg`. Sign in
 to GitHub CLI with `gh auth login` if needed so it can download Actions
 artifacts. These commands use the latest successful main-branch Android
 build.
@@ -75,14 +66,14 @@ models="$demo/models"
 run="$(gh run list -R dhhieu113pro/vie --workflow core.yml --branch main --status success \
   --limit 1 --json databaseId --jq '.[0].databaseId')"
 gh run download "$run" -R dhhieu113pro/vie -n vie-aarch64-linux-android -D "$demo/native"
-python3 scripts/fetch-hosted-pack.py kokoro "$models"
+cargo run --locked --manifest-path tools/vie-assets/Cargo.toml -- fetch-hosted-pack kokoro "$models"
 
 export LD_LIBRARY_PATH="$demo/native:${LD_LIBRARY_PATH:-$PREFIX/lib}"
 export ORT_DYLIB_PATH="$demo/native/libonnxruntime.so"
 export SEA_G2P_LIB="$demo/native/libsea_g2p_rs.so"
 reader="$demo/native/libvieffi.so"
-python3 examples/python-reader/synthesize.py "$reader" "$models" kokoro --list-voices
-python3 examples/python-reader/synthesize.py "$reader" "$models" kokoro "$demo/python.wav" --voice af_heart
+cargo run --locked --release -p vieffi --example reader_cli -- "$reader" "$models" kokoro --list-voices
+cargo run --locked --release -p vieffi --example reader_cli -- "$reader" "$models" kokoro "$demo/reader.wav" --voice af_heart
 ```
 
 ### Use another hosted voice pack
@@ -95,15 +86,15 @@ ID is the first column printed by `--list-voices`.
 Reuse the runtime and reader from the quickstart for Turbo or Supertonic 3.
 
 ```sh
-python3 scripts/fetch-hosted-pack.py vieneu-turbo "$demo/turbo-models"
+cargo run --locked --manifest-path tools/vie-assets/Cargo.toml -- fetch-hosted-pack vieneu-turbo "$demo/turbo-models"
 export SEA_G2P_BIN="$demo/turbo-models/sea_g2p.bin"
-python3 examples/python-reader/synthesize.py "$reader" "$demo/turbo-models" vieneu-turbo --list-voices
-python3 examples/python-reader/synthesize.py "$reader" "$demo/turbo-models" vieneu-turbo "$demo/turbo.wav" \
+cargo run --locked --release -p vieffi --example reader_cli -- "$reader" "$demo/turbo-models" vieneu-turbo --list-voices
+cargo run --locked --release -p vieffi --example reader_cli -- "$reader" "$demo/turbo-models" vieneu-turbo "$demo/turbo.wav" \
   --voice ngoc_huyen --text "Xin chào các bạn."
 
-python3 scripts/fetch-hosted-pack.py supertonic-3 "$demo/supertonic-models"
-python3 examples/python-reader/synthesize.py "$reader" "$demo/supertonic-models" supertonic-3 --list-voices
-python3 examples/python-reader/synthesize.py "$reader" "$demo/supertonic-models" supertonic-3 "$demo/supertonic.wav" \
+cargo run --locked --manifest-path tools/vie-assets/Cargo.toml -- fetch-hosted-pack supertonic-3 "$demo/supertonic-models"
+cargo run --locked --release -p vieffi --example reader_cli -- "$reader" "$demo/supertonic-models" supertonic-3 --list-voices
+cargo run --locked --release -p vieffi --example reader_cli -- "$reader" "$demo/supertonic-models" supertonic-3 "$demo/supertonic.wav" \
   --voice F1 --text "Hello from Vie."
 ```
 
@@ -117,7 +108,7 @@ From a clone of Vie, fetch the pinned smoke-test model set. It includes the
 voices in the table and uses about 1.8 GB of disk space.
 
 ```sh
-python3 scripts/fetch-smoke-models.py models
+cargo run --locked --manifest-path tools/vie-assets/Cargo.toml -- fetch-smoke-models models
 ```
 
 Keep the model layout intact. Pass the `models` directory to the VieNeu engines
@@ -130,7 +121,7 @@ or 1.23.2 on Intel macOS. VieNeu also
 uses `SEA_G2P_LIB` and `SEA_G2P_BIN` for the sea-g2p library and its model
 file. Set these before initializing Vie.
 
-| Desktop target | Argument to `scripts/prepare-desktop.py` |
+| Desktop target | Argument to `vie-assets prepare-desktop` |
 | --- | --- |
 | Linux x64 | `manylinux_2_28_x86_64` |
 | Linux ARM64 | `manylinux_2_28_aarch64` |
@@ -147,7 +138,7 @@ environment and make the adjacent runtime DLLs available to the loader.
 
 ```sh
 vie_env="$(mktemp)"
-GITHUB_ENV="$vie_env" python3 scripts/prepare-desktop.py manylinux_2_28_x86_64
+GITHUB_ENV="$vie_env" cargo run --locked --manifest-path tools/vie-assets/Cargo.toml -- prepare-desktop manylinux_2_28_x86_64
 while IFS= read -r entry; do export "$entry"; done < "$vie_env"
 rm -- "$vie_env"
 export SEA_G2P_BIN="$PWD/models/sea_g2p.bin"
@@ -278,11 +269,11 @@ See [the exported signatures](../crates/vieffi/src/reader.rs) for exact
 types and for Turbo streaming, cancellation, voice listing, and enrollment.
 Synthesis is synchronous, so call it from a worker when integrating with a UI.
 
-The [Python reader CLI](../examples/python-reader) is a runnable example with
-the complete `ctypes` declarations and ownership rules.
+The [Rust reader CLI](../crates/vieffi/examples/reader_cli.rs) is a runnable example with
+dynamic library loading and explicit reader ownership.
 
 ```sh
-python3 examples/python-reader/synthesize.py \
+cargo run --locked --release -p vieffi --example reader_cli -- \
   target/release/libvieffi.so models supertonic-3 supertonic.wav
 ```
 

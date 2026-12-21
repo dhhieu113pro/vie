@@ -14,6 +14,7 @@ kokoro = ["dep:vie-kokoro"]
 supertonic = ["dep:vie-supertonic"]
 
 [dependencies]
+sha2 = "0.10"
 vie-runtime = { path = "../vie-runtime", version = "0.2.0" }
 vie-vieneu-turbo = { path = "../vie-vieneu-turbo", version = "0.2.0", optional = true }
 vie-kokoro = { path = "../vie-kokoro", version = "0.2.0", optional = true }
