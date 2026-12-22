@@ -14,8 +14,9 @@ use crate::{
 
 const SAMPLE_RATE: u32 = 48_000;
 const SAMPLES_PER_FRAME: usize = 3840;
-const STARTUP_FRAMES: usize = 4;
-const BATCH_FRAMES: usize = 8;
+/// Codec frames (80 ms each) per emitted block. Small blocks let a player start
+/// early without running dry while the next one is generated.
+const BATCH_FRAMES: usize = 4;
 
 /// A reusable VieNeu Turbo model and streaming codec.
 pub struct TurboStreamSession {
@@ -117,15 +118,13 @@ impl TurboStreamCodec {
             let mut boundary = ChunkBoundary::new(pause.saturating_sub(tail));
             let mut codec_state = CodecState::new()?;
             let mut frames = Vec::with_capacity(BATCH_FRAMES);
-            let mut batch = STARTUP_FRAMES;
             let codec = &mut self.0;
             visit_greedy_frames(backbone, state, inventory, opts.max_frames, |frame| {
                 frames.push(frame);
-                if frames.len() == batch {
+                if frames.len() == BATCH_FRAMES {
                     let partial = codec_state.decode(codec, &frames)?;
                     boundary.push(&partial, &mut emit)?;
                     frames.clear();
-                    batch = BATCH_FRAMES;
                 }
                 Ok(())
             })?;
