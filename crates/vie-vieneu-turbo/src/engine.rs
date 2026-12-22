@@ -456,20 +456,16 @@ impl NanoEngine {
         mask: &Tensor<bool>,
         spk_emb: &[f32; 192],
         style_tokens: &[f32],
-        steps: usize,
+        frames: usize,
     ) -> Result<Tensor<f32>, String> {
         // Flow matching operates in latent space: latent_dim * group = 24 * 6 = 144
         let latent_dim = self.config["latent_dim"].as_u64().unwrap_or(24) as usize;
         let flow_dim = latent_dim * self.group; // 24 * 6 = 144
 
-        // Initialize x ~ N(0, 1) [1, flow_dim, T] where T = steps * group
+        // Initialize x ~ N(0, 1) [1, flow_dim, frames]; each frame already packs `group` codec frames.
         // ONNX expects [batch, channels=flow_dim, time]
-        let t = steps * self.group;
-        let mut x_data: Vec<f32> = vec![0.0; 1 * flow_dim * t];
-        for v in x_data.iter_mut() {
-            *v = rand::random::<f32>() * 2.0 - 1.0; // simple random init
-        }
-        let mut x_tensor = Tensor::from_array(([1usize, flow_dim, t], x_data))
+        let x_data: Vec<f32> = (0..flow_dim * frames).map(|_| standard_normal()).collect();
+        let mut x_tensor = Tensor::from_array(([1usize, flow_dim, frames], x_data))
             .map_err(|e| format!("x tensor: {e}"))?;
 
         // Prepare speaker embedding
@@ -485,8 +481,8 @@ impl NanoEngine {
             .map_err(|e| format!("null_spk tensor: {e}"))?;
 
         // Euler steps: x_{k+1} = x_k + v_k * dt
-        for step in 0..steps {
-            let t_val = step as f32 / steps as f32;
+        for step in 0..EULER_STEPS {
+            let t_val = step as f32 / EULER_STEPS as f32;
             let t_arr = Tensor::from_array(([1usize], vec![t_val]))
                 .map_err(|e| format!("t tensor: {e}"))?;
 
@@ -520,14 +516,13 @@ impl NanoEngine {
             drop(outputs); // Release borrow
 
             // CFG guidance: v = v_uncond + cfg_scale * (v_cond - v_uncond)
-            let cfg_scale = 2.0; // typical value
             let mut v_combined = vec![0.0f32; v_cond_data.len()];
             for i in 0..v_combined.len() {
-                v_combined[i] = v_uncond_data[i] + cfg_scale * (v_cond_data[i] - v_uncond_data[i]);
+                v_combined[i] = v_uncond_data[i] + CFG_SCALE * (v_cond_data[i] - v_uncond_data[i]);
             }
 
             // x = x + v * dt
-            let dt = 1.0 / steps as f32;
+            let dt = 1.0 / EULER_STEPS as f32;
             let (_, x_data) = x_tensor.try_extract_tensor_mut::<f32>()
                 .map_err(|e| format!("extract x_tensor mut: {e}"))?;
             for i in 0..v_combined.len() {
@@ -613,6 +608,16 @@ impl NanoEngine {
 
         Ok(())
     }
+}
+
+// Upstream VieNeu v3nano.py defaults.
+const EULER_STEPS: usize = 16;
+const CFG_SCALE: f32 = 3.0;
+
+/// One N(0, 1) sample (Box-Muller).
+fn standard_normal() -> f32 {
+    let radius = (-2.0 * (1.0 - rand::random::<f32>()).ln()).sqrt();
+    radius * (std::f32::consts::TAU * rand::random::<f32>()).cos()
 }
 
 /// Simple trim and fade helper
@@ -735,6 +740,14 @@ mod npz_tests {
         out.extend(hdr.as_bytes());
         out.extend(vals.iter().flat_map(|v| v.to_le_bytes()));
         out
+    }
+
+    #[test]
+    fn flow_noise_is_standard_normal() {
+        let v: Vec<f32> = (0..100_000).map(|_| standard_normal()).collect();
+        let mean = v.iter().sum::<f32>() / v.len() as f32;
+        let var = v.iter().map(|x| (x - mean).powi(2)).sum::<f32>() / v.len() as f32;
+        assert!(mean.abs() < 0.02 && (var - 1.0).abs() < 0.05, "mean {mean}, var {var}");
     }
 
     #[test]

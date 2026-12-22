@@ -56,6 +56,8 @@ fn main() {
         assert_eq!(u32::from_le_bytes(wav[24..28].try_into().unwrap()), rate);
         assert!(duration > 0.0 && wav[44..].iter().any(|&byte| byte != 0));
         println!("{name}: {duration:.2}s at {rate} Hz");
+        // A four-word sentence; anything this long means the engine is padding or babbling.
+        assert!(duration < 6.0, "{name}: clip is too long");
     }
 
     unsafe { vieneu_reader_close(reader) };
