@@ -82,18 +82,25 @@ fn sample_greedy(logits: &mut [f32], rep_pen: f32, hist: &RepHistory, ch: usize)
     best as i64
 }
 
-/// The acoustic logits head: `vec @ audio_emb[ch].T` (naive f32 row dots;
+/// Sixteen separate sums let the compiler use SIMD; one running f32 sum cannot.
+fn dot(a: &[f32], b: &[f32]) -> f32 {
+    let mut sums = [0.0_f32; 16];
+    for (a, b) in a.chunks(16).zip(b.chunks(16)) {
+        for ((sum, x), y) in sums.iter_mut().zip(a).zip(b) {
+            *sum += x * y;
+        }
+    }
+    sums.iter().sum()
+}
+
+/// The acoustic logits head: `vec @ audio_emb[ch].T` (f32 row dots;
 /// argmax is ulp-robust, unlike a hash gate).
 fn audio_logits(vec: &[f32], audio_emb: &[f32], ch: usize) -> [f32; VA] {
     let ch_base = ch * VA * HD;
     let mut out = [0.0_f32; VA];
     for (a, out) in out.iter_mut().enumerate() {
         let row = &audio_emb[ch_base + a * HD..ch_base + (a + 1) * HD];
-        let mut acc = 0.0_f32;
-        for (x, w) in vec.iter().zip(row) {
-            acc += x * w;
-        }
-        *out = acc;
+        *out = dot(vec, row);
     }
     out
 }
@@ -190,10 +197,7 @@ fn text_argmax(text_emb: &[f32], slot0: &[f32]) -> usize {
     let mut best_val = f32::NEG_INFINITY;
     for t in 0..n {
         let row = &text_emb[t * HD..(t + 1) * HD];
-        let mut acc = 0.0_f32;
-        for (x, w) in slot0.iter().zip(row) {
-            acc += x * w;
-        }
+        let acc = dot(slot0, row);
         if acc > best_val {
             best_val = acc;
             best = t;
@@ -296,4 +300,13 @@ pub(crate) fn visit_greedy_frames(
 
 fn tensor_kv(outs: &ort::session::SessionOutputs<'_>, name: &str, want: &[usize]) -> Result<Vec<f32>, String> {
     crate::backbone::tensor_f32(&outs[name], name, want)
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn dot_counts_every_value() {
+        let a: Vec<f32> = (1..=19).map(|v| v as f32).collect();
+        assert_eq!(super::dot(&a, &a), 2470.0);
+    }
 }
