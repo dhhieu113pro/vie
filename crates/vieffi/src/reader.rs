@@ -15,6 +15,10 @@ use vie_supertonic::{assets::VOICES as SUPERTONIC_VOICES, engine::SupertonicEngi
 
 use super::{clear_err, isolated, set_err, take_utf8};
 
+// Turbo's small decode steps get slower with more threads.
+// shortcut: measured on one x64 PC only, time it on a phone before trusting 2 there.
+const TURBO_THREADS: usize = 2;
+
 enum LoadedEngine {
     Turbo(Box<Engine>),
     Nano(Box<NanoEngine>),
@@ -38,7 +42,10 @@ impl LoadedEngine {
         }
         let ort = OrtEnv::from_env()?;
         Ok(match kind {
-            EngineKind::Turbo => Self::Turbo(Box::new(Engine::load_with_ort(root, ort)?)),
+            EngineKind::Turbo => Self::Turbo(Box::new(Engine::load_with_ort(
+                root,
+                ort.with_cpu_threads(TURBO_THREADS),
+            )?)),
             EngineKind::Nano => Self::Nano(Box::new(NanoEngine::load(root)?)),
             EngineKind::Kokoro => {
                 Self::Kokoro(Box::new(KokoroEngine::load(&root.join("kokoro"), &ort)?))
